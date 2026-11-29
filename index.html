@@ -2206,7 +2206,7 @@ create policy "Allow public read/write orders" on public.orders
                 <div class="flex items-baseline gap-2 flex-wrap">
                   <span class="text-[10px] font-black text-[#7A4961] uppercase">Tagihan QRIS:</span>
                   <span class="text-lg font-black text-[#D83162]">${formatRp(order.final_price)}</span>
-                  <span class="text-[10px] font-bold text-[#9A637B]">(Awal ${formatRp(order.base_price)} • Diskon -${order.discount_pct || 0}%)</span>
+                  <span class="text-[10px] font-bold text-[#9A637B]">(Awal ${formatRp(order.base_price)} • Diskon -${order.discount_pct || 0}%${(Number(order.loyalty_discount_amount || 0) > 0 || /\|LOY_PRIZE:[1-9]/i.test(String(order.plan_label || ''))) ? ' • 🎁 Loyalty Prize' : ''})</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-action="copy-nominal" data-nominal="${order.final_price}"
@@ -2672,6 +2672,31 @@ create policy "Allow public read/write orders" on public.orders
               <!-- SLIDE 3: KHUSUS WEB GARANSI -->
               <div data-arc-slide-panel="${order.id}:2" class="${curSlide === 2 ? '' : 'hidden'} space-y-2.5">
                 ${warrantyControlHtml}
+                ${(() => {
+                  const rawPlLoy = String(order.plan_label || '');
+                  const mLCode = rawPlLoy.match(/\|LOY:([A-Z0-9-]+)/i);
+                  const mLPrize = rawPlLoy.match(/\|LOY_PRIZE:(\d+)/i);
+                  const mLPct = rawPlLoy.match(/\|LOY_LPCT:(\d+(?:\.\d+)?)/i);
+                  const mLAmt = rawPlLoy.match(/\|LOY_LAMT:(\d+(?:\.\d+)?)/i);
+                  const loyCode = order.loyalty_code || (mLCode ? mLCode[1].toUpperCase() : '');
+                  const loyTier = Number(order.loyalty_prize_tier || (mLPrize ? mLPrize[1] : 0) || 0);
+                  const loyPct = Number(order.loyalty_discount_pct || (mLPct ? mLPct[1] : 0) || 0);
+                  const loyAmt = Number(order.loyalty_discount_amount || (mLAmt ? mLAmt[1] : 0) || 0);
+                  const loyEligible = Boolean(order.loyalty_stamp_earned) || /\|LOY_STAMP:1/i.test(rawPlLoy) || Number(order.base_price || 0) >= 15000;
+                  return `
+                    <div class="rounded-2xl p-3 bg-gradient-to-r from-[#FFF5F8] to-[#FFFBEB] border border-[#F5B8CE] space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-[10.5px] font-black text-[#B82555]">🎟️ Loyalty Card Customer ${loyCode ? `(<span class="font-mono">${loyCode}</span>)` : '(Belum Ada Kode)'}</span>
+                        <span class="px-2 py-0.5 rounded-full ${loyEligible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'} text-[9.5px] font-black">${loyEligible ? '✨ +1 Stempel (Syarat ≥15rb)' : 'Tidak dapat stempel'}</span>
+                      </div>
+                      ${loyAmt > 0 ? `<div class="px-2.5 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-[10.5px] font-extrabold text-[#D83162]">🎁 Loyalty Prize Aktif (Stempel #${loyTier || 3} • ${loyPct}%): Potongan -${formatRp(loyAmt)}</div>` : ''}
+                      ${loyCode ? `
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <button type="button" data-action="admin-loy-adjust" data-loy-code="${loyCode}" data-delta="1" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black cursor-pointer">➕ Tambah +1 Stempel</button>
+                          <button type="button" data-action="admin-loy-adjust" data-loy-code="${loyCode}" data-delta="-1" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black cursor-pointer">➖ Kurangi -1 Stempel</button>
+                        </div>` : ''}
+                    </div>`;
+                })()}
                 <div class="rounded-2xl p-3 bg-white/95 border border-[#F2C6D8] space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
                     <span class="text-[10.5px] font-black text-[#D83162]">💌 Pesan Manis Mimin Archie (Web Garansi)</span>
@@ -3917,7 +3942,7 @@ create policy "Allow public read/write orders" on public.orders
       const targetExp = newExpiresAtMs !== null && newExpiresAtMs !== undefined ? newExpiresAtMs : currentInfo.expiresAtMs;
 
       const currentOrderCode = formatOrderCode(order.id, order);
-      const encodedPlanLabel = encodePlanLabelWithWarranty(currentInfo.cleanPlan, targetStamp, targetExp, currentOrderCode);
+      const encodedPlanLabel = encodePlanLabelWithWarranty(order.plan_label || currentInfo.cleanPlan, targetStamp, targetExp, currentOrderCode);
       order.plan_label = encodedPlanLabel;
 
       renderQuickOrderChips();
@@ -3936,6 +3961,9 @@ create policy "Allow public read/write orders" on public.orders
             method: 'PATCH',
             body: JSON.stringify({ plan_label: encodedPlanLabel })
           });
+        }
+        if (targetStamp === 'VOID' && client && typeof client.rpc === 'function') {
+          client.rpc('sync_loyalty_on_order_status', { p_order_id: String(orderId), p_action: 'REVOKE', p_max_stamps: 7 }).then(() => {}, () => {});
         }
       } catch (e) {}
 
@@ -4243,10 +4271,13 @@ create policy "Allow public read/write orders" on public.orders
             body: JSON.stringify(patchPayload)
           });
         }
+        if (client && typeof client.rpc === 'function') {
+          client.rpc('sync_loyalty_on_order_status', { p_order_id: String(orderId), p_action: 'PAID', p_max_stamps: 7 }).then(() => {}, () => {});
+        }
       } catch (e) {}
 
       playNotificationChime();
-      showAdminToast(`✅ ${formatOrderCode(orderId)} dikonfirmasi LUNAS ('PAID')! Tiket garansi siap dipakai 🎟️`);
+      showAdminToast(`✅ ${formatOrderCode(orderId)} dikonfirmasi LUNAS ('PAID')! Tiket garansi & Loyalty Card tersinkron 🎟️`);
     }
 
     async function adminActionDeleteOrder(orderId) {
@@ -4269,6 +4300,9 @@ create policy "Allow public read/write orders" on public.orders
       try {
         const client = getSupabaseClient();
         if (client) {
+          if (typeof client.rpc === 'function') {
+            try { await client.rpc('sync_loyalty_on_order_status', { p_order_id: String(orderId), p_action: 'REVOKE', p_max_stamps: 7 }); } catch (_) {}
+          }
           await client.from('orders').delete().eq('id', orderId);
         } else {
           await supabaseRestRequest(`orders?id=eq.${encodeURIComponent(orderId)}`, { method: 'DELETE' });
@@ -4867,6 +4901,12 @@ create policy "Allow public read/write orders" on public.orders
           await client.from('orders').update({ deleted_at: new Date().toISOString() }).eq('id', orderId);
         }
       } catch (e) {}
+      try {
+        const cLoyD = getSupabaseClient();
+        if (cLoyD && typeof cLoyD.rpc === 'function') {
+          cLoyD.rpc('sync_loyalty_on_order_status', { p_order_id: String(orderId), p_action: 'REVOKE', p_max_stamps: 7 }).then(() => {}, () => {});
+        }
+      } catch (_) {}
       showAdminToast(`🗑️ Pesanan ${codeLabel} berhasil diarsipkan (soft-delete)!`);
     };
 
@@ -5764,6 +5804,20 @@ create policy "Allow public read/write orders" on public.orders
     const todayQrisTotal = todayOrders.reduce((s, o) => s + (Number(o.final_price) || 0), 0);
     const pastQrisTotal = pastOrders.reduce((s, o) => s + (Number(o.final_price) || 0), 0);
     const grandOmzet = todayQrisTotal + pastQrisTotal;
+    // Request Khusus: Total Donasi untuk Dana Perpanjangan Umur Web (Rp 30.000 = 1 Tahun)
+    const totalDonationPool = paid.reduce((sum, o) => {
+      let d = Number(o.donation_amount || 0);
+      if (d <= 0) {
+        const mDon = String(o.plan_label || '').match(/Donatur\s*\(\+?Rp\s*([0-9.]+)\)/i);
+        if (mDon && mDon[1]) d = parseInt(mDon[1].replace(/\./g, ''), 10) || 0;
+      }
+      return sum + Math.max(0, d);
+    }, 0);
+    const WEB_YEAR_COST = 30000;
+    const fundedWebYears = Math.floor(totalDonationPool / WEB_YEAR_COST);
+    const webYearRemainder = totalDonationPool % WEB_YEAR_COST;
+    const webYearPct = Math.min(100, Math.round((webYearRemainder / WEB_YEAR_COST) * 100));
+    const webYearNeed = WEB_YEAR_COST - webYearRemainder;
 
     const activePaid = isTodayMerged ? paid : pastOrders;
     const activeOmzet = activePaid.reduce((s, o) => s + (Number(o.final_price) || 0), 0);
@@ -5825,7 +5879,39 @@ create policy "Allow public read/write orders" on public.orders
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="rounded-2xl bg-white border-2 border-amber-300 p-3.5 space-y-2 flex flex-col justify-between">
               <div>
-                <div class="text-[10.5px] font-black text-amber-800 uppercase">⏳ QRIS Masuk Hari Ini (Cair Besok)</div>
+                <div class="rounded-2xl p-3.5 bg-gradient-to-br from-[#FFF5F8] via-[#FFF9EE] to-[#FFE8F2] border-2 border-[#F5B8CE] space-y-2 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10.5px] font-black text-[#B82555] uppercase tracking-wide">🌐 Dana Perpanjangan Umur Web (Dari Total Donasi)</div>
+              <div class="text-[10px] font-bold text-[#7A4961]">Setiap <strong>Rp 30.000</strong> donasi = <strong>+1 Tahun</strong> perpanjangan umur web Archie'pelago</div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#4A2036] text-[#FFE066] text-xs font-black shadow-xs">🛡️ ${fundedWebYears} Tahun Terdanai</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-white border border-[#F5B8CE]">
+              <div class="text-[9.5px] font-bold text-[#8E5670]">Total Donasi Masuk</div>
+              <div class="text-sm font-black text-[#D83162]">${rp(totalDonationPool)}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white border border-[#F5B8CE]">
+              <div class="text-[9.5px] font-bold text-[#8E5670]">Umur Web Terkumpul</div>
+              <div class="text-sm font-black text-emerald-700">${fundedWebYears} Tahun</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white border border-[#F5B8CE] col-span-2 sm:col-span-1">
+              <div class="text-[9.5px] font-bold text-[#8E5670]">Menuju Tahun ke-${fundedWebYears + 1}</div>
+              <div class="text-sm font-black text-[#4A2036]">Kurang ${rp(webYearNeed)}</div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[9.5px] font-extrabold text-[#7A4961]">
+              <span>Progress Tahun ke-${fundedWebYears + 1} (${rp(webYearRemainder)} / Rp 30.000)</span>
+              <span>${webYearPct}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#FFE0EC] overflow-hidden border border-[#F5B8CE]">
+              <div class="h-full bg-gradient-to-r from-[#D83162] via-[#FF5C8A] to-[#F59E0B] rounded-full transition-all duration-500" style="width:${webYearPct}%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="text-[10.5px] font-black text-amber-800 uppercase">⏳ QRIS Masuk Hari Ini (Cair Besok)</div>
                 <div class="text-xl font-black text-amber-700 mt-0.5">${rp(todayQrisTotal)}</div>
                 <div class="text-[10px] font-bold text-[#7A4961]">${todayOrders.length} transaksi lunas hari ini (${todayKey})</div>
               </div>
@@ -6643,6 +6729,377 @@ create policy "Allow public read/write orders" on public.orders
       renderStep();
     });
   };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__ARCHIE_ADMIN_LOY_BOUND__) return;
+  window.__ARCHIE_ADMIN_LOY_BOUND__ = true;
+  document.addEventListener('click', async function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button[data-action="admin-loy-adjust"]') : null;
+    if (!btn) return;
+    var code = btn.getAttribute('data-loy-code') || '';
+    var delta = parseInt(btn.getAttribute('data-delta'), 10) || 0;
+    if (!code || !delta) return;
+    if (typeof window.archieDoubleConfirm === 'function') {
+      var ok = await window.archieDoubleConfirm({
+        title: (delta > 0 ? 'Tambah +1 Stempel Loyalty?' : 'Kurangi -1 Stempel Loyalty?'),
+        detail: 'Kode Kartu: ' + code + '\nPerubahan: ' + (delta > 0 ? '+1 Stempel' : '-1 Stempel') + '\nLangsung tersinkron ke Web Customer & Web Garansi.',
+        confirmText: delta > 0 ? 'Ya, Tambah +1 Stempel' : 'Ya, Kurangi -1 Stempel',
+        tone: delta > 0 ? 'emerald' : 'rose'
+      });
+      if (!ok) return;
+    }
+    try {
+      var client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+      if (client && typeof client.rpc === 'function') {
+        var res = await client.rpc('adjust_loyalty_stamps_admin', { p_loyalty_code: code, p_delta: delta, p_max_stamps: 7 });
+        if (res && res.data && res.data.ok) {
+          showAdminToast('🎟️ Stempel ' + code + ' diperbarui! Sekarang: ' + res.data.stamps_current + '/7 stempel.');
+          return;
+        }
+      }
+      showAdminToast('⚠️ Gagal update stempel (pastikan SQL Section 11 sudah dijalankan di Supabase).');
+    } catch (err) {
+      showAdminToast('⚠️ Error update stempel: ' + (err && err.message ? err.message : 'Cek koneksi'));
+    }
+  });
+})();
+</script>
+
+<script>
+// ============================================================================
+// ARCHIE'PELAGO — WEB ADMIN PEMBUKUAN 5 KANTONG, GAJI MIMIN (IDE 10),
+// 2-WAY GOOGLE SHEETS SYNC (IDE 9), & SATPAM KEUANGAN TELEGRAM (IDE 5)
+// ============================================================================
+(function() {
+  if (window.__ARCHIE_ADMIN_PEMBUKUAN_INIT__) return;
+  window.__ARCHIE_ADMIN_PEMBUKUAN_INIT__ = true;
+
+  var POCKET_LIST = ['Modal FH', 'Cadangan Garansi', 'Dana Fungsional', 'Dana Web', 'Gaji Mimin'];
+  var vaultState = { summary: null, recentTx: [] };
+
+  function fmtIdr(n) {
+    var num = Number(n || 0);
+    return (num < 0 ? '-Rp ' : 'Rp ') + Math.abs(Math.round(num)).toLocaleString('id-ID');
+  }
+
+  async function fetchVaultSummary() {
+    var sb = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+    if (!sb) return null;
+    try {
+      var res = await sb.rpc('get_5_pocket_summary');
+      if (res && res.data && res.data.ok) vaultState.summary = res.data;
+      var txRes = await sb.from('admin_cashflow_ledger')
+        .select('id, tx_date, tx_type, pocket_from, pocket_to, amount, payment_method, category, notes')
+        .order('tx_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(8);
+      if (txRes && Array.isArray(txRes.data)) vaultState.recentTx = txRes.data;
+    } catch (_) {}
+    return vaultState.summary;
+  }
+
+  async function invokeTelegramEdge(mode, triggerLabel) {
+    var sb = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+    if (!sb || !sb.functions || typeof sb.functions.invoke !== 'function') {
+      if (typeof showAdminToast === 'function') showAdminToast('⚠️ Supabase client belum siap untuk panggil Telegram Edge Function.');
+      return null;
+    }
+    try {
+      var body = { mode: mode };
+      if (triggerLabel) body.trigger_label = triggerLabel;
+      return await sb.functions.invoke('telegram-alerts', { body: body });
+    } catch (e) {
+      return { error: e };
+    }
+  }
+
+  function renderAdminVaultCard() {
+    var ecoPanel = document.getElementById('wsPanel_economy');
+    if (!ecoPanel || ecoPanel.classList.contains('hidden')) return;
+
+    var mount = document.getElementById('archieAdminVaultModule');
+    if (!mount) {
+      mount = document.createElement('div');
+      mount.id = 'archieAdminVaultModule';
+      mount.className = 'rounded-[24px] bg-white border-2 border-[#F5B8CE] shadow-md p-4 space-y-4';
+      ecoPanel.appendChild(mount);
+    }
+
+    var s = vaultState.summary;
+    var pockets = (s && s.pockets) ? s.pockets : null;
+    var safeGaji = s ? Number(s.safe_to_spend_gaji_mimin || 0) : 0;
+    var totalVault = s ? Number(s.total_vault_balance || 0) : 0;
+    var health = s ? String(s.overall_health || 'SEHAT') : 'BELUM SYNC SQL';
+    var healthBadge = health === 'BAHAYA'
+      ? '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">🔴 ADA KANTONG JEBOL</span>'
+      : (health === 'MENIPIS'
+        ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">🟡 ADA KANTONG MENIPIS</span>'
+        : (s ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">🟢 5 KANTONG SEHAT</span>'
+             : '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black">⏳ Jalankan SQL Section 12</span>'));
+
+    var pocketCardsHtml = POCKET_LIST.map(function(pName) {
+      var info = (pockets && pockets[pName]) ? pockets[pName] : { balance: 0, in: 0, out: 0, min_safe: 0 };
+      var bal = Number(info.balance || 0);
+      var minS = Number(info.min_safe || 0);
+      var isDanger = bal < 0;
+      var isLow = !isDanger && minS > 0 && bal < minS;
+      var cardCls = isDanger ? 'bg-rose-50 border-rose-300' : (isLow ? 'bg-amber-50 border-amber-300' : (pName === 'Gaji Mimin' ? 'bg-[#FFF9E6] border-[#F59E0B]' : 'bg-[#FFF5F8] border-[#F5C2D7]'));
+      var statusDot = isDanger ? '🔴' : (isLow ? '🟡' : '🟢');
+      return '<div class="rounded-2xl p-3 border ' + cardCls + '">' +
+        '<div class="flex items-center justify-between gap-1 text-[10px] font-black text-[#6D3B53]">' +
+          '<span>' + statusDot + ' ' + pName + '</span>' +
+        '</div>' +
+        '<div class="text-sm font-black ' + (isDanger ? 'text-rose-700' : 'text-[#4A2036]') + ' mt-1">' + fmtIdr(bal) + '</div>' +
+        '<div class="text-[9px] font-bold text-[#8E5670] mt-0.5">Masuk: ' + fmtIdr(info.in) + ' • Keluar: ' + fmtIdr(info.out) + '</div>' +
+      '</div>';
+    }).join('');
+
+    var recentHtml = vaultState.recentTx.length
+      ? vaultState.recentTx.map(function(tx) {
+          return '<div class="flex items-center justify-between gap-2 py-1.5 border-b border-dashed border-[#F5C2D7] last:border-0 text-[10.5px]">' +
+            '<div class="min-w-0">' +
+              '<span class="font-mono text-[9.5px] text-[#8E5670]">' + (tx.tx_date || '') + '</span> ' +
+              '<strong class="text-[#4A2036]">' + (tx.pocket_from || '') + '</strong>' +
+              (tx.notes ? (' <span class="text-[#6D3B53]">— ' + tx.notes + '</span>') : '') +
+            '</div>' +
+            '<span class="font-black text-[#D83162] shrink-0">-' + fmtIdr(tx.amount) + '</span>' +
+          '</div>';
+        }).join('')
+      : '<div class="text-[10.5px] text-[#8E5670] italic py-2 text-center">Belum ada catatan pengeluaran / tarik Gaji Mimin.</div>';
+
+    var savedSheetsLink = '';
+    try { savedSheetsLink = localStorage.getItem('archie_master_sheets_link') || ''; } catch (_) {}
+
+    mount.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#F5C2D7] pb-3">' +
+        '<div>' +
+          '<div class="text-xs font-black text-[#D83162] uppercase tracking-wider">🏦 BRANKAS 5 KANTONG LIVE • GAJI MIMIN • 2-WAY SHEETS • TELEGRAM ALERT</div>' +
+          '<div class="text-[10.5px] font-bold text-[#6D3B53]">Total Saldo Brankas: <strong class="text-[#4A2036]">' + fmtIdr(totalVault) + '</strong></div>' +
+        '</div>' +
+        '<div class="flex items-center gap-2">' +
+          healthBadge +
+          '<button id="btnRefreshVault5" type="button" class="px-2.5 py-1 rounded-xl bg-[#FFF0F6] hover:bg-[#FFE0EC] text-[#B82555] text-[10px] font-black cursor-pointer">🔄 Refresh</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rounded-2xl p-3.5 bg-gradient-to-r from-[#4A2036] via-[#6D2849] to-[#B82555] text-white flex flex-wrap items-center justify-between gap-3">' +
+        '<div>' +
+          '<div class="text-[10px] font-extrabold text-[#FFE066] uppercase tracking-wider">✨ IDE 10 — JATAH GAJI MIMIN MINGGUAN (AMAN DITARIK)</div>' +
+          '<div class="text-2xl font-black mt-0.5">' + fmtIdr(safeGaji) + '</div>' +
+          '<div class="text-[10px] text-[#FFD9E8] font-semibold">Tarik 1x seminggu ke rekening pribadi — 4 kantong toko (FH, Garansi, Fungsional, Web) 100% utuh!</div>' +
+        '</div>' +
+        '<button id="btnTarikGajiMimin" type="button" class="px-4 py-2.5 rounded-2xl bg-[#FFE066] hover:bg-[#FFD43B] text-[#4A2036] text-xs font-black shadow-md cursor-pointer transition shrink-0">💸 Tarik Gaji Mimin Sekarang</button>' +
+      '</div>' +
+
+      '<div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">' + pocketCardsHtml + '</div>' +
+
+      '<div class="rounded-2xl p-3.5 bg-[#FAF6F0] border border-[#F5C2D7] space-y-2.5">' +
+        '<div class="text-xs font-black text-[#4A2036]">📝 Catat Pengeluaran Bisnis / Penarikan Kas (Anti-Jebol Kantong)</div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-5 gap-2">' +
+          '<select id="cfPocketSelect" class="px-2.5 py-2 rounded-xl bg-white border border-[#F5C2D7] text-xs font-bold text-[#4A2036]">' +
+            POCKET_LIST.map(function(p) { return '<option value="' + p + '">' + p + '</option>'; }).join('') +
+          '</select>' +
+          '<input id="cfAmountInput" type="number" min="1" placeholder="Nominal (Rp)" class="px-2.5 py-2 rounded-xl bg-white border border-[#F5C2D7] text-xs font-bold text-[#4A2036]" />' +
+          '<select id="cfMethodSelect" class="px-2.5 py-2 rounded-xl bg-white border border-[#F5C2D7] text-xs font-bold text-[#4A2036]">' +
+            '<option value="ShopeePay">ShopeePay</option><option value="Bank Jago">Bank Jago</option><option value="SeaBank">SeaBank</option><option value="Cash">Cash</option>' +
+          '</select>' +
+          '<input id="cfNotesInput" type="text" placeholder="Catatan (misal: Kulakan FH / Refund)" class="px-2.5 py-2 rounded-xl bg-white border border-[#F5C2D7] text-xs font-bold text-[#4A2036]" />' +
+          '<button id="btnSaveCashflowTx" type="button" class="px-3 py-2 rounded-xl bg-[#D83162] hover:bg-[#B82555] text-white text-xs font-black cursor-pointer">💾 Simpan Kas Keluar</button>' +
+        '</div>' +
+        '<div id="cfLiveTrafficLight" class="text-[10.5px] font-extrabold text-[#6D3B53]">🚦 Ketik nominal untuk cek status keamanan kantong sebelum dicatat...</div>' +
+      '</div>' +
+
+      '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
+        '<div class="rounded-2xl p-3.5 bg-[#FFF5F8] border border-[#F5C2D7] space-y-2">' +
+          '<div class="text-xs font-black text-[#4A2036]">🔄 IDE 9 — 2-Way Live Sync Google Sheets</div>' +
+          '<input id="cfSheetsDocLink" type="text" value="' + savedSheetsLink + '" placeholder="Simpan link Google Sheets Master Pembukuan kamu di sini..." class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#F5C2D7] text-[10.5px] font-mono text-[#4A2036]" />' +
+          '<div class="flex flex-wrap gap-2">' +
+            '<button id="btnOpenMasterSheets" type="button" class="px-3 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-[10.5px] font-black cursor-pointer">📊 Simpan &amp; Buka Master Sheets</button>' +
+            '<button id="btnExportLedgerCsv" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-[#B82555] text-[10.5px] font-black cursor-pointer">⬇️ Export Buku Kas (CSV)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rounded-2xl p-3.5 bg-[#FFF9E6] border border-[#F59E0B]/45 space-y-2">' +
+          '<div class="text-xs font-black text-[#4A2036]">🔔 IDE 5 — Satpam Keuangan Telegram</div>' +
+          '<div class="text-[10px] font-bold text-[#6D3B53]">Otomatis kirim alarm merah saat kantong jebol/menipis &amp; rekap Gaji Mimin mingguan.</div>' +
+          '<div class="flex flex-wrap gap-2">' +
+            '<button id="btnTgCheckAlerts" type="button" class="px-3 py-1.5 rounded-xl bg-[#D83162] hover:bg-[#B82555] text-white text-[10.5px] font-black cursor-pointer">🚨 Cek &amp; Kirim Alert Sekarang</button>' +
+            '<button id="btnTgWeeklyRecap" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-black cursor-pointer">🌸 Kirim Rekap Gaji Mimin</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rounded-2xl p-3 bg-white border border-[#F5C2D7]">' +
+        '<div class="text-[10.5px] font-black text-[#4A2036] mb-1.5">🧾 8 Catatan Buku Kas Terakhir</div>' +
+        recentHtml +
+      '</div>';
+
+    var btnRef = document.getElementById('btnRefreshVault5');
+    if (btnRef) btnRef.addEventListener('click', async function() {
+      await fetchVaultSummary();
+      renderAdminVaultCard();
+      if (typeof showAdminToast === 'function') showAdminToast('🔄 Saldo Brankas 5 Kantong diperbarui!');
+    });
+
+    var selP = document.getElementById('cfPocketSelect');
+    var inpA = document.getElementById('cfAmountInput');
+    var tlEl = document.getElementById('cfLiveTrafficLight');
+    function updateTrafficLight() {
+      if (!selP || !inpA || !tlEl) return;
+      var amt = Number(inpA.value || 0);
+      var pName = selP.value;
+      if (amt <= 0) {
+        tlEl.innerHTML = '🚦 Ketik nominal untuk cek status keamanan kantong sebelum dicatat...';
+        return;
+      }
+      var curBal = (pockets && pockets[pName]) ? Number(pockets[pName].balance || 0) : 0;
+      var after = curBal - amt;
+      if (after < 0) {
+        tlEl.innerHTML = '<span class="text-rose-700">🔴 STOP! JEBOL! Saldo ' + pName + ' bakal minus ' + fmtIdr(after) + ' (memakan dana kantong lain)!</span>';
+      } else if (curBal > 0 && after < curBal * 0.2) {
+        tlEl.innerHTML = '<span class="text-amber-700">🟡 MEPET! Sisa ' + pName + ' tinggal ' + fmtIdr(after) + ' (&lt; 20%). Hati-hati ya Mimin!</span>';
+      } else {
+        tlEl.innerHTML = '<span class="text-emerald-700">🟢 GAS AMAN! Sisa ' + pName + ' setelah keluar: ' + fmtIdr(after) + '.</span>';
+      }
+    }
+    if (selP) selP.addEventListener('change', updateTrafficLight);
+    if (inpA) inpA.addEventListener('input', updateTrafficLight);
+
+    var btnSave = document.getElementById('btnSaveCashflowTx');
+    if (btnSave) btnSave.addEventListener('click', async function() {
+      var pName = selP ? selP.value : 'Modal FH';
+      var amt = Math.round(Number(inpA ? inpA.value : 0));
+      var method = (document.getElementById('cfMethodSelect') || {}).value || 'ShopeePay';
+      var notes = ((document.getElementById('cfNotesInput') || {}).value || '').trim();
+      if (amt <= 0) {
+        if (typeof showAdminToast === 'function') showAdminToast('⚠️ Masukkan nominal pengeluaran yang valid!');
+        return;
+      }
+      var curBal = (pockets && pockets[pName]) ? Number(pockets[pName].balance || 0) : 0;
+      var warnTxt = (curBal - amt < 0)
+        ? ('⚠️ PERINGATAN KERAS: Pengeluaran ' + fmtIdr(amt) + ' dari ' + pName + ' akan MEMBUAT SALDO MINUS (' + fmtIdr(curBal - amt) + ') dan menyolek kantong lain! Yakin tetap catat?')
+        : ('Catat pengeluaran ' + fmtIdr(amt) + ' dari kantong "' + pName + '" via ' + method + '?');
+      var ok = (typeof window.archieDoubleConfirm === 'function')
+        ? await window.archieDoubleConfirm('Konfirmasi Catat Buku Kas', warnTxt)
+        : window.confirm(warnTxt);
+      if (!ok) return;
+
+      var sb = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+      if (!sb) return;
+      var txType = pName === 'Gaji Mimin' ? 'GAJI_MIMIN' : 'EXPENSE';
+      var r = await sb.rpc('record_cashflow_entry', {
+        p_tx_type: txType,
+        p_pocket_from: pName,
+        p_amount: amt,
+        p_pocket_to: null,
+        p_payment_method: method,
+        p_category: txType === 'GAJI_MIMIN' ? 'Tarik Gaji Mimin' : 'Operasional / Bisnis',
+        p_notes: notes || ('Pengeluaran ' + pName),
+        p_ref_order_code: ''
+      });
+      if (r && r.error) {
+        if (typeof showAdminToast === 'function') showAdminToast('❌ Gagal simpan kas: ' + r.error.message);
+        return;
+      }
+      await fetchVaultSummary();
+      renderAdminVaultCard();
+      if (typeof showAdminToast === 'function') showAdminToast('✅ Pengeluaran ' + fmtIdr(amt) + ' tercatat di Brankas ' + pName + '!');
+      if (vaultState.summary && vaultState.summary.overall_health !== 'SEHAT') {
+        invokeTelegramEdge('check_5_pocket_alerts', txType + ' ' + fmtIdr(amt) + ' dari ' + pName);
+      }
+    });
+
+    var btnGaji = document.getElementById('btnTarikGajiMimin');
+    if (btnGaji) btnGaji.addEventListener('click', async function() {
+      if (safeGaji <= 0) {
+        if (typeof showAdminToast === 'function') showAdminToast('⏳ Belum ada jatah Gaji Mimin yang aman ditarik saat ini.');
+        return;
+      }
+      var msg = 'Tarik seluruh jatah Gaji Mimin Mingguan sebesar ' + fmtIdr(safeGaji) + ' ke rekening pribadi? (4 kantong toko lainnya tetap 100% aman!)';
+      var ok = (typeof window.archieDoubleConfirm === 'function')
+        ? await window.archieDoubleConfirm('💸 Tarik Gaji Mimin Mingguan', msg)
+        : window.confirm(msg);
+      if (!ok) return;
+      var sb = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+      if (!sb) return;
+      var r = await sb.rpc('record_cashflow_entry', {
+        p_tx_type: 'GAJI_MIMIN',
+        p_pocket_from: 'Gaji Mimin',
+        p_amount: Math.round(safeGaji),
+        p_pocket_to: null,
+        p_payment_method: 'SeaBank',
+        p_category: 'Gaji Mimin Mingguan',
+        p_notes: 'Penarikan jatah Gaji Mimin mingguan (Safe-to-Spend)',
+        p_ref_order_code: ''
+      });
+      if (r && r.error) {
+        if (typeof showAdminToast === 'function') showAdminToast('❌ Gagal catat Gaji Mimin: ' + r.error.message);
+        return;
+      }
+      await fetchVaultSummary();
+      renderAdminVaultCard();
+      if (typeof showAdminToast === 'function') showAdminToast('🎉 Gaji Mimin ' + fmtIdr(safeGaji) + ' tercatat! Selamat menikmati hasil jerih payahmu~ 🌸');
+    });
+
+    var btnOpenSheets = document.getElementById('btnOpenMasterSheets');
+    if (btnOpenSheets) btnOpenSheets.addEventListener('click', function() {
+      var inp = document.getElementById('cfSheetsDocLink');
+      var link = (inp ? inp.value : '').trim();
+      if (link) {
+        try { localStorage.setItem('archie_master_sheets_link', link); } catch (_) {}
+        window.open(link, '_blank', 'noopener');
+      } else if (typeof showAdminToast === 'function') {
+        showAdminToast('⚠️ Tempel dulu link Google Sheets Master Pembukuan kamu di kolom di atas.');
+      }
+    });
+
+    var btnExportCsv = document.getElementById('btnExportLedgerCsv');
+    if (btnExportCsv) btnExportCsv.addEventListener('click', function() {
+      var rows = [['Tanggal', 'Kantong', 'Nominal', 'Metode', 'Catatan', 'Ref']];
+      vaultState.recentTx.forEach(function(tx) {
+        rows.push([tx.tx_date || '', tx.pocket_from || '', tx.amount || 0, tx.payment_method || '', (tx.notes || '').replace(/,/g, ' '), 'SB-' + String(tx.id || '').slice(0, 8)]);
+      });
+      var csv = rows.map(function(r) { return r.join(','); }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Archiepelago_Buku_Kas_Keluar.csv';
+      a.click();
+    });
+
+    var btnAlert = document.getElementById('btnTgCheckAlerts');
+    if (btnAlert) btnAlert.addEventListener('click', async function() {
+      var out = await invokeTelegramEdge('check_5_pocket_alerts', 'Pengecekan Manual dari Web Admin');
+      if (out && !out.error) {
+        if (typeof showAdminToast === 'function') showAdminToast('🚨 Cek Alert Telegram selesai dikirim!');
+      } else {
+        if (typeof showAdminToast === 'function') showAdminToast('⚠️ Pastikan Edge Function telegram-alerts sudah di-deploy di Supabase.');
+      }
+    });
+
+    var btnRecap = document.getElementById('btnTgWeeklyRecap');
+    if (btnRecap) btnRecap.addEventListener('click', async function() {
+      var out = await invokeTelegramEdge('cron_weekly_gaji_mimin');
+      if (out && !out.error) {
+        if (typeof showAdminToast === 'function') showAdminToast('🌸 Rekap Mingguan & Gaji Mimin terkirim ke Telegram!');
+      } else {
+        if (typeof showAdminToast === 'function') showAdminToast('⚠️ Pastikan Edge Function telegram-alerts sudah di-deploy di Supabase.');
+      }
+    });
+  }
+
+  if (typeof renderEconomyPanel === 'function') {
+    var __origRenderEco = renderEconomyPanel;
+    renderEconomyPanel = function() {
+      var r = __origRenderEco.apply(this, arguments);
+      renderAdminVaultCard();
+      fetchVaultSummary().then(function() { renderAdminVaultCard(); });
+      return r;
+    };
+  }
 })();
 </script>
 
