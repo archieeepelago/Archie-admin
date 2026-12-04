@@ -190,8 +190,11 @@
     button, a, input, select, textarea { touch-action: manipulation; }
     article[data-arc-card] { touch-action: pan-y; }
     body { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
-    /* Placement HP yang lega, rapi, & anti-sempit (Request Desktop Website tetap full Mac UI!) */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Placement HP yang lega, rapi, & anti-tembus (Request Desktop Website tetap full Mac UI!) */
     @media (max-width: 767px) {
+      html, body { overflow-x: hidden !important; max-width: 100vw !important; }
       header > div { padding: 8px 12px !important; gap: 6px !important; }
       header p.text-\[10\.5px\] { display: none !important; }
       header > div > div:last-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
@@ -200,14 +203,22 @@
       #filterTabsContainer { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
       #filterTabsContainer::-webkit-scrollbar { display: none; }
       #filterTabsContainer > * { flex-shrink: 0 !important; white-space: nowrap !important; }
-      main { padding-left: 10px !important; padding-right: 10px !important; padding-top: 10px !important; }
+      main { padding-left: 10px !important; padding-right: 10px !important; padding-top: 10px !important; max-width: 100vw !important; overflow-x: hidden !important; }
+      main section, main article, .sparxie-glass-panel { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+      .sparxie-glass-panel { padding: 12px !important; border-radius: 20px !important; }
       section.grid.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-      #ordersListContainer { width: 100%; }
-      #ordersListContainer article[data-arc-card] { border-radius: 20px !important; width: 100% !important; }
-      #ordersListContainer article[data-arc-card] > div.flex-1 { padding: 12px !important; }
+      #quickOrderChipsContainer { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+      #quickOrderChipsContainer::-webkit-scrollbar { display: none; }
+      #quickOrderChipsContainer > * { flex-shrink: 0 !important; white-space: nowrap !important; }
+      #garansiWebUrlInput { min-width: 0 !important; width: 100% !important; }
+      #ordersListContainer { width: 100%; max-width: 100%; }
+      #ordersListContainer article[data-arc-card] { border-radius: 20px !important; width: 100% !important; max-width: 100% !important; overflow: hidden !important; }
+      #ordersListContainer article[data-arc-card] * { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+      #ordersListContainer article[data-arc-card] > div.flex-1 { padding: 11px !important; }
       #ordersListContainer article[data-arc-card] .grid.grid-cols-1.sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-      #ordersListContainer article[data-arc-card] button[data-action="arc-slide-set"] { min-width: 78px !important; padding: 6px 8px !important; font-size: 10px !important; }
+      #ordersListContainer article[data-arc-card] button[data-action="arc-slide-set"] { min-width: 72px !important; padding: 6px 8px !important; font-size: 10px !important; white-space: nowrap !important; }
       #ordersListContainer article[data-arc-card] input, #ordersListContainer article[data-arc-card] textarea { font-size: 13px !important; }
+      #wsPanel_love blockquote, #wsPanel_love div, #wsPanel_pantau div, #wsPanel_ekonomi div { overflow-wrap: anywhere; word-break: break-word; }
     }
   </style>
 </head>
@@ -365,11 +376,11 @@
         </div>
       </div>
 
-      <!-- Row 2: Quick Order Chips (ARC-0001, ARC-0002...) -->
-      <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
-        <span class="text-[10px] font-black uppercase tracking-wider text-[#9A637B] shrink-0">📦 Antrian Aktif:</span>
-        <div id="quickOrderChipsContainer" class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[10.5px] font-semibold text-[#B07B91]">Memuat pesanan...</span>
+      <!-- Row 2: Quick Order Chips (Compact 1-Baris Swipeable + Toggle Sembunyikan di HP) -->
+      <div class="flex items-center gap-1.5 py-0.5 min-w-0">
+        <button id="toggleQuickQueueStripBtn" type="button" onclick="(function(b){var c=document.getElementById('quickOrderChipsContainer');if(!c)return;var h=c.classList.toggle('hidden');b.textContent=h?'📦 Antrian ▸':'📦 Antrian ▾';})(this)" class="px-2 py-0.5 rounded-lg bg-[#FFF0F6] border border-[#F5B8CE] text-[10px] font-black uppercase tracking-wider text-[#9A637B] shrink-0 cursor-pointer">📦 Antrian ▾</button>
+        <div id="quickOrderChipsContainer" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5">
+          <span class="text-[10.5px] font-semibold text-[#B07B91] shrink-0">Memuat pesanan...</span>
         </div>
       </div>
 
@@ -6150,7 +6161,33 @@ create policy "Allow public read/write orders" on public.orders
     `;
   }
 
-  // ===== TAB 5: WALL OF LOVE (AFTER PAYMENT vs AFTER SERVICE + HH:mm:ss, ZERO "VERIFIED") =====
+  // ===== TAB 5: WALL OF LOVE (RAPIH + PRIVACY NAMA + BADGE KIRIMAN KEBERAPA PER ARC) =====
+  let lovePrivacyName = false;
+  function maskCustomerName(rawName) {
+    const clean = String(rawName || 'Customer Archie')
+      .replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '')
+      .replace(/👑/g, '').trim() || 'Customer';
+    return clean.split(/\s+/).map(w => {
+      if (w.length <= 1) return w + '**';
+      if (w.length === 2) return w[0] + '*';
+      return w[0] + '*'.repeat(Math.min(4, w.length - 1));
+    }).join(' ');
+  }
+  function formatCleanPurchaseDetail(o) {
+    const rawProd = String(o.product_name || 'App Premium')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\|(?:LOY|LOY_STAMP|LOY_PRIZE|LOY_LPCT|LOY_LAMT|WA|MSG|REF|CUST|GMAIL|PASS|PHONE|DEV|PIN):[^|]*/gi, '')
+      .replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '')
+      .replace(/👑/g, '').trim();
+    const rawPlan = String(o.plan_label || '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\|(?:LOY|LOY_STAMP|LOY_PRIZE|LOY_LPCT|LOY_LAMT|WA|MSG|REF|CUST|GMAIL|PASS|PHONE|DEV|PIN):[^|]*/gi, '')
+      .replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '')
+      .replace(/👑/g, '').trim();
+    if (!rawPlan || rawProd.toLowerCase().includes(rawPlan.toLowerCase())) return rawProd;
+    return rawProd + ' • ' + rawPlan;
+  }
+
   function renderLovePanel() {
     const el = document.getElementById('wsPanel_love');
     if (!el) return;
@@ -6160,24 +6197,51 @@ create policy "Allow public read/write orders" on public.orders
     orders.forEach(o => {
       const raw = String(o.feedback || o.feedback_text || '').trim();
       if (!raw || raw.startsWith('[SURPRISE]:')) return;
-      const mGar = raw.match(/^\[GARANSI_TESTI\|([^\]]+)\]\s*(.*)$/s);
-      const mCust = raw.match(/^\[CUST_TESTI\|([^\]]+)\]\s*(.*)$/s);
-      let cat = 'AFTER_PAYMENT';
-      let tsIso = o.updated_at || o.created_at;
-      let cleanMsg = raw;
-      if (mGar) {
-        cat = 'AFTER_SERVICE';
-        tsIso = mGar[1];
-        cleanMsg = mGar[2].trim();
-      } else if (mCust) {
-        cat = 'AFTER_PAYMENT';
-        tsIso = mCust[1];
-        cleanMsg = mCust[2].trim();
-      } else if (Number(o.rating) > 0) {
-        cat = 'AFTER_SERVICE';
-      }
-      if (cleanMsg) items.push({ o, cat, tsIso, cleanMsg });
+      const code = (typeof formatOrderCode === 'function') ? formatOrderCode(o.id, o) : (o.order_code || o.id);
+      const chunks = raw.split(/\s*\|\|\|\s*/).map(s => s.trim()).filter(Boolean);
+      chunks.forEach((chunk, chunkIdx) => {
+        const mGar = chunk.match(/^\[GARANSI_TESTI\|([^\]|]+)(?:\|R:(\d))?\]\s*(.*)$/s);
+        const mCust = chunk.match(/^\[CUST_TESTI\|([^\]|]+)(?:\|R:(\d))?\]\s*(.*)$/s);
+        let cat = 'AFTER_PAYMENT';
+        let tsIso = o.updated_at || o.created_at;
+        let cleanMsg = chunk;
+        let itemRating = Number(o.rating) || 5;
+        if (mGar) {
+          cat = 'AFTER_SERVICE';
+          tsIso = mGar[1];
+          if (mGar[2]) itemRating = Number(mGar[2]);
+          cleanMsg = mGar[3].trim();
+        } else if (mCust) {
+          cat = 'AFTER_PAYMENT';
+          tsIso = mCust[1];
+          if (mCust[2]) itemRating = Number(mCust[2]);
+          cleanMsg = mCust[3].trim();
+        } else if (Number(o.rating) > 0) {
+          cat = 'AFTER_SERVICE';
+        }
+        if (cleanMsg) {
+          items.push({ o, code, cat, tsIso, cleanMsg, rating: itemRating, _chunkIdx: chunkIdx });
+        }
+      });
     });
+
+    // Hitung urutan kiriman keberapa untuk ARC yang sama (kronologis)
+    const byArc = {};
+    items.forEach(it => {
+      if (!byArc[it.code]) byArc[it.code] = [];
+      byArc[it.code].push(it);
+    });
+    Object.keys(byArc).forEach(codeKey => {
+      const arr = byArc[codeKey];
+      arr.sort((a, b) => (new Date(a.tsIso || 0).getTime() - new Date(b.tsIso || 0).getTime()) || (a._chunkIdx - b._chunkIdx));
+      arr.forEach((it, idx) => {
+        it.arcSeq = idx + 1;
+        it.arcTotal = arr.length;
+      });
+    });
+
+    // Tampilkan terbaru di atas
+    items.sort((a, b) => (new Date(b.tsIso || 0).getTime() - new Date(a.tsIso || 0).getTime()) || (b.arcSeq - a.arcSeq));
 
     const filtered = items.filter(it => loveCategory === 'ALL' || it.cat === loveCategory);
     const cntPay = items.filter(it => it.cat === 'AFTER_PAYMENT').length;
@@ -6192,28 +6256,42 @@ create policy "Allow public read/write orders" on public.orders
       : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           ${filtered.map(it => {
             const o = it.o;
-            const stars = '⭐'.repeat(Math.max(1, Math.min(5, Number(o.rating) || 5)));
-            const code = (typeof formatOrderCode === 'function') ? formatOrderCode(o.id, o) : (o.order_code || o.id);
+            const stars = '⭐'.repeat(Math.max(1, Math.min(5, Number(it.rating) || 5)));
+            const rawName = String(o.initials || 'Customer Archie').replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '').replace(/👑/g, '').trim() || 'Customer Archie';
+            const dispName = lovePrivacyName ? maskCustomerName(rawName) : rawName;
+            const purchaseDetail = formatCleanPurchaseDetail(o);
             const catPill = it.cat === 'AFTER_SERVICE'
               ? '<span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black">🎟️ After Service</span>'
               : '<span class="px-2.5 py-0.5 rounded-full bg-[#E8F5FE] text-[#0369A1] text-[10px] font-black">💳 After Payment</span>';
+            const seqPill = it.arcTotal > 1
+              ? `<span class="px-2 py-0.5 rounded-full bg-[#FFF3D6] border border-[#F5D693] text-[#9A5B13] text-[9.5px] font-black">🔁 Kiriman ke-${it.arcSeq} (${esc(it.code)})</span>`
+              : '';
             return `
-              <div class="rounded-[26px] bg-gradient-to-br from-white via-[#FFF9FB] to-[#FFEAF2] border-2 border-[#F5B8CE] p-4 shadow-md space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-full bg-[#FFE0EC] flex items-center justify-center text-sm">🐰</span>
-                    <div>
-                      <div class="text-xs font-black text-[#4A2036]">${esc(o.initials || 'Customer Archie')}</div>
-                      <div class="text-[10px] font-bold text-[#9A637B]">${esc(o.product_name || 'App Premium')} • ${esc(code)}</div>
+              <div class="rounded-[24px] bg-gradient-to-br from-white via-[#FFF9FB] to-[#FFEAF2] border-2 border-[#F5B8CE] p-3.5 sm:p-4 shadow-md space-y-2.5 min-w-0">
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="w-8 h-8 rounded-full bg-[#FFE0EC] flex items-center justify-center text-sm shrink-0">🐰</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-black text-[#4A2036] truncate">${esc(dispName)}</div>
+                      <div class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/90 border border-[#F5C6D8] text-[10px] font-extrabold text-[#9B2358] max-w-full">
+                        <span class="shrink-0">🛍️</span>
+                        <span class="truncate">${esc(purchaseDetail)}</span>
+                      </div>
                     </div>
                   </div>
-                  <span class="text-xs">${stars}</span>
+                  <div class="flex flex-col items-end gap-1 shrink-0">
+                    <span class="text-[11px] leading-none">${stars}</span>
+                    <span class="text-[9.5px] font-mono font-black text-[#8E5670] bg-white/80 px-1.5 py-0.5 rounded-md border border-[#F5C6D8]">${esc(it.code)}</span>
+                  </div>
                 </div>
-                <blockquote class="text-xs sm:text-sm font-bold text-[#4A2036] bg-white/85 rounded-2xl p-3 border border-[#FCD2E3] leading-relaxed">
+                <blockquote class="text-xs sm:text-sm font-bold text-[#4A2036] bg-white/90 rounded-2xl p-3 border border-[#FCD2E3] leading-relaxed break-words">
                   “${esc(it.cleanMsg)}”
                 </blockquote>
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  ${catPill}
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${catPill}
+                    ${seqPill}
+                  </div>
                   <span class="text-[10px] font-extrabold tabular-nums text-[#7A4961]">🕒 ${formatFullWib(it.tsIso)}</span>
                 </div>
               </div>
@@ -6225,16 +6303,21 @@ create policy "Allow public read/write orders" on public.orders
     const loveHeading = cmsLove.wallOfLoveTitle || "Wall of Love — Archie'pelago";
     const loveSub = cmsLove.wallOfLoveSubtitle || '';
     el.innerHTML = `
-      <div class="sparxie-glass-panel rounded-[28px] p-5 space-y-4">
+      <div class="sparxie-glass-panel rounded-[28px] p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black uppercase tracking-wider">💌 TESTIMONI CUSTOMER</span>
             <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">${esc(loveHeading)} (${filtered.length})</h2>
             ${loveSub ? `<p class="text-xs font-semibold text-[#7A4961] mt-0.5">${esc(loveSub)}</p>` : ''}
           </div>
-          <button id="toggleCleanShotBtn" type="button" class="px-3.5 py-2 rounded-2xl ${cleanShot ? 'bg-[#4A2036] text-[#FFE066]' : 'sweet-btn'} text-xs font-black cursor-pointer">
-            ${cleanShot ? '🔙 Keluar Mode Clean SS' : '📸 Mode Clean Shot (SS)'}
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="toggleLovePrivacyBtn" type="button" class="px-3 py-2 rounded-2xl ${lovePrivacyName ? 'bg-[#D83162] text-white' : 'bg-white border border-[#F5B8CE] text-[#6D3B53]'} text-xs font-black cursor-pointer transition">
+              ${lovePrivacyName ? '🙈 Privacy Nama: ON' : '👁️ Privacy Nama'}
+            </button>
+            <button id="toggleCleanShotBtn" type="button" class="px-3 py-2 rounded-2xl ${cleanShot ? 'bg-[#4A2036] text-[#FFE066]' : 'sweet-btn'} text-xs font-black cursor-pointer">
+              ${cleanShot ? '🔙 Keluar Mode Clean SS' : '📸 Mode Clean Shot (SS)'}
+            </button>
+          </div>
         </div>
 
         <div class="hide-on-clean-shot flex flex-wrap gap-1.5">
@@ -6251,6 +6334,13 @@ create policy "Allow public read/write orders" on public.orders
       loveCategory = b.getAttribute('data-lovecat');
       renderLovePanel();
     }));
+    const privBtn = document.getElementById('toggleLovePrivacyBtn');
+    if (privBtn) {
+      privBtn.addEventListener('click', () => {
+        lovePrivacyName = !lovePrivacyName;
+        renderLovePanel();
+      });
+    }
     const csBtn = document.getElementById('toggleCleanShotBtn');
     if (csBtn) {
       csBtn.addEventListener('click', () => {
