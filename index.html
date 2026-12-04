@@ -833,7 +833,24 @@ create policy "Allow public read/write orders" on public.orders
       return text ? JSON.parse(text) : null;
     }
 
-    async function sendTelegramNotification(_messageHtml) { /* Handled server-side by Supabase Edge Function */ }
+    async function sendTelegramNotification(messageHtml) {
+      if (!messageHtml || !String(messageHtml).trim()) return;
+      try {
+        const url = window.ARCHIE_SUPABASE_URL || (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
+        const key = window.ARCHIE_SUPABASE_ANON_KEY || (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
+        if (!url || !key) return;
+        await fetch(url + '/functions/v1/telegram-alerts', {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': key,
+            'Authorization': 'Bearer ' + key
+          },
+          body: JSON.stringify({ mode: 'frontend_ping', html: String(messageHtml) })
+        });
+      } catch (e) {}
+    }
 
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
