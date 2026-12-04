@@ -275,7 +275,7 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-sm sm:text-base font-black text-[#4A2036] tracking-tight">ARCHIE'PELAGO STUDIO ADMIN</h1>
+            <h1 id="adminHeaderTitleEl" class="text-sm sm:text-base font-black text-[#4A2036] tracking-tight">ARCHIE'PELAGO STUDIO ADMIN</h1>
             <span id="connBadgeText" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-extrabold">
               ● Live Sync Aktif
             </span>
@@ -283,7 +283,7 @@
               Real-time
             </span>
           </div>
-          <p class="text-[10.5px] font-semibold text-[#7A4961]">
+          <p id="adminHeaderSubtitleEl" class="text-[10.5px] font-semibold text-[#7A4961]">
             Auto-Crop QRIS Lucu • Stempel Garansi Live • Quick Search No. Pesanan
           </p>
         </div>
@@ -646,6 +646,12 @@ create policy "Allow public read/write orders" on public.orders
           </div>
         </div>
         <button id="closeWaModalBtn" type="button" class="w-7 h-7 rounded-full bg-[#FFE0EC] hover:bg-[#FFD0E2] text-[#8E2452] text-xs font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-[#FFF5F8] border border-[#F5C2D7]">
+        <label for="waModalCustomerPhoneInput" class="text-[10px] font-black text-[#6D3B53] shrink-0">📱 No WA Customer:</label>
+        <input id="waModalCustomerPhoneInput" type="text" placeholder="Otomatis terisi dari Loyalty / ketik 628xx..." class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-xs font-mono font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
+        <button id="openDirectWaFromModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-black cursor-pointer shrink-0 transition">📲 Kirim Langsung ke WA</button>
       </div>
 
       <textarea id="waTemplateTextarea" rows="13"
@@ -3600,6 +3606,15 @@ create policy "Allow public read/write orders" on public.orders
           const code = formatOrderCode(order.id, order);
           if (ta) ta.value = buildCustomerWhatsAppTemplate(order);
           if (sub) sub.textContent = `Pesanan ${code} • ${order.initials || 'Customer'} • ${order.product_name || ''}`;
+          const waPhoneInp = document.getElementById('waModalCustomerPhoneInput');
+          if (waPhoneInp) {
+            const rawPl = String(order.plan_label || '');
+            const mWaTag = rawPl.match(/\|WA:([0-9+]+)/i);
+            const mInpWa = String(order.customer_input_data || '').match(/(?:Phone|No\s*HP|WA)\s*[:=]\s*([0-9+\-\s]+)/i);
+            let detectedWa = String(order.wa_key || order.customer_phone || (mWaTag ? mWaTag[1] : '') || (mInpWa ? mInpWa[1] : '')).replace(/[^0-9]/g, '');
+            if (detectedWa.startsWith('0')) detectedWa = '62' + detectedWa.slice(1);
+            waPhoneInp.value = detectedWa;
+          }
           if (modal) modal.classList.add('open');
         });
       });
@@ -4636,6 +4651,18 @@ create policy "Allow public read/write orders" on public.orders
       const cancelWaBtn = document.getElementById('cancelWaModalBtn');
       const copyWaModalBtn = document.getElementById('copyFromWaModalBtn');
       if (closeWaBtn && waModal) closeWaBtn.addEventListener('click', () => waModal.classList.remove('open'));
+      const directWaBtn = document.getElementById('openDirectWaFromModalBtn');
+      if (directWaBtn) {
+        directWaBtn.addEventListener('click', () => {
+          const phoneEl = document.getElementById('waModalCustomerPhoneInput');
+          const taEl = document.getElementById('waTemplateTextarea');
+          let ph = String(phoneEl ? phoneEl.value : '').replace(/[^0-9]/g, '');
+          if (ph.startsWith('0')) ph = '62' + ph.slice(1);
+          const msg = taEl ? taEl.value : '';
+          const url = 'https:' + '//api.whatsapp.com/send?' + (ph ? ('phone=' + encodeURIComponent(ph) + '&') : '') + 'text=' + encodeURIComponent(msg);
+          window.open(url, '_blank', 'noopener');
+        });
+      }
       if (cancelWaBtn && waModal) cancelWaBtn.addEventListener('click', () => waModal.classList.remove('open'));
       if (copyWaModalBtn) {
         copyWaModalBtn.addEventListener('click', () => {
@@ -5398,13 +5425,24 @@ create policy "Allow public read/write orders" on public.orders
   // Auto-sync live CMS dari Web Editor ke Web Admin saat dibuka & tiap 30 detik
   window.ArchieLiveCms.current = window.ArchieLiveCms.getCached();
   window.__lastAdminCmsUpdatedAt = null;
+  function applyAdminUiFromCms(cfg) {
+    var aui = (cfg && cfg.adminUi) ? cfg.adminUi : {};
+    var h1 = document.getElementById('adminHeaderTitleEl');
+    if (h1 && aui.adminHeaderTitle) h1.textContent = aui.adminHeaderTitle;
+    var sub = document.getElementById('adminHeaderSubtitleEl');
+    if (sub && aui.adminHeaderSubtitle) sub.textContent = aui.adminHeaderSubtitle;
+  }
+  window.applyAdminUiFromCms = applyAdminUiFromCms;
   function syncAdminLiveCms() {
+    applyAdminUiFromCms(window.ArchieLiveCms.current);
     window.ArchieLiveCms.fetchLive(window.ARCHIE_SUPABASE_URL, window.ARCHIE_SUPABASE_ANON_KEY).then(function(cfg) {
+      applyAdminUiFromCms(cfg);
       var nextUpd = (cfg && cfg.updatedAt) ? String(cfg.updatedAt) : '';
       if (nextUpd && nextUpd !== window.__lastAdminCmsUpdatedAt) {
         window.__lastAdminCmsUpdatedAt = nextUpd;
         var busy = (typeof isAdminTypingInInput === 'function' && isAdminTypingInInput()) || (typeof hasActiveEditsInOrdersContainer === 'function' && hasActiveEditsInOrdersContainer());
         if (typeof renderOrdersList === 'function' && !busy) renderOrdersList(true);
+        if (typeof window.__refreshActiveAdminTab === 'function' && !busy) window.__refreshActiveAdminTab();
       }
     });
   }
@@ -5682,12 +5720,14 @@ create policy "Allow public read/write orders" on public.orders
           `;
         }).join('');
 
+    const cmsPantau = (window.ArchieLiveCms && window.ArchieLiveCms.current && window.ArchieLiveCms.current.adminUi) ? window.ArchieLiveCms.current.adminUi : {};
+    const pantauHeading = cmsPantau.pantauTitle || 'Pantau & Atur Setiap ARC Langsung dari Sini';
     el.innerHTML = `
       <div class="sparxie-glass-panel rounded-[28px] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black uppercase tracking-wider">🐰 SPARXIE WARRANTY RADAR</span>
-            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">Pantau &amp; Atur Setiap ARC Langsung dari Sini</h2>
+            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">${esc(pantauHeading)}</h2>
             <p class="text-xs font-semibold text-[#7A4961]">Lihat sisa waktu, ubah stempel garansi, atau perpanjang durasi dalam 1 klik tanpa buka Web Garansi.</p>
           </div>
           <input id="pantauSearchInp" type="text" value="${esc(pantauQuery)}" placeholder="🔎 Cari ARC, nama, app..." class="px-3.5 py-2 rounded-2xl border-2 border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036] w-full sm:w-64" />
@@ -6164,12 +6204,16 @@ create policy "Allow public read/write orders" on public.orders
           }).join('')}
         </div>`;
 
+    const cmsLove = (window.ArchieLiveCms && window.ArchieLiveCms.current && window.ArchieLiveCms.current.adminUi) ? window.ArchieLiveCms.current.adminUi : {};
+    const loveHeading = cmsLove.wallOfLoveTitle || "Wall of Love — Archie'pelago";
+    const loveSub = cmsLove.wallOfLoveSubtitle || '';
     el.innerHTML = `
       <div class="sparxie-glass-panel rounded-[28px] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black uppercase tracking-wider">💌 TESTIMONI CUSTOMER</span>
-            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">Wall of Love — Archie'pelago (${filtered.length})</h2>
+            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">${esc(loveHeading)} (${filtered.length})</h2>
+            ${loveSub ? `<p class="text-xs font-semibold text-[#7A4961] mt-0.5">${esc(loveSub)}</p>` : ''}
           </div>
           <button id="toggleCleanShotBtn" type="button" class="px-3.5 py-2 rounded-2xl ${cleanShot ? 'bg-[#4A2036] text-[#FFE066]' : 'sweet-btn'} text-xs font-black cursor-pointer">
             ${cleanShot ? '🔙 Keluar Mode Clean SS' : '📸 Mode Clean Shot (SS)'}
