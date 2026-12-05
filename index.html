@@ -7581,10 +7581,28 @@ create policy "Allow public read/write orders" on public.orders
   let gwWheelAngle = 0;
   let gwSpinning = false;
 
+  let gwRealtimeCh = null;
   function getSb() {
-    if (typeof getSupabaseClient === 'function') return getSupabaseClient();
+    if (typeof getSupabaseClient === 'function') {
+      const c = getSupabaseClient();
+      if (c) return c;
+    }
     if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === 'function' && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined') {
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
     return null;
+  }
+  function ensureGwRealtime() {
+    const sb = getSb();
+    if (!sb || gwRealtimeCh || typeof sb.channel !== 'function') return;
+    try {
+      gwRealtimeCh = sb.channel('archie_gw_live_entries')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'giveaway_entries' }, () => {
+          if (!$('gwAdminModal').classList.contains('hidden')) loadGwData();
+        })
+        .subscribe();
+    } catch (_) {}
   }
 
   function esc(s) {
@@ -7628,16 +7646,35 @@ create policy "Allow public read/write orders" on public.orders
       return;
     }
     gwCampaigns = camps || [];
-    if (!gwActiveCampId && gwCampaigns.length) {
+    const stillExists = gwCampaigns.some(c => String(c.id) === String(gwActiveCampId));
+    if ((!gwActiveCampId || !stillExists) && gwCampaigns.length) {
       const act = gwCampaigns.find(c => c.is_active) || gwCampaigns[0];
       gwActiveCampId = act.id;
     }
     renderCampaignSelect();
     populateCampaignForm(getSelectedCampaign());
+    ensureGwRealtime();
 
     if (gwActiveCampId) {
-      const { data: ents } = await sb.from('giveaway_entries').select('*').eq('campaign_id', gwActiveCampId).order('created_at', { ascending: false });
-      gwEntries = ents || [];
+      const { data: ents, error: entsErr } = await sb
+        .from('giveaway_entries')
+        .select('*')
+        .eq('campaign_id', gwActiveCampId)
+        .order('created_at', { ascending: false });
+      if (entsErr) {
+        showNotice('Gagal memuat peserta: ' + (entsErr.message || entsErr), true);
+        gwEntries = [];
+      } else {
+        gwEntries = ents || [];
+      }
+      if (!gwEntries.length && gwCampaigns.length > 1) {
+        const { count: otherCnt } = await sb
+          .from('giveaway_entries')
+          .select('id', { count: 'exact', head: true });
+        if (otherCnt && otherCnt > 0) {
+          showNotice(`Info: Event ini 0 peserta, tapi ada ${otherCnt} peserta di event giveaway lain (cek dropdown event di kiri atas).`, false);
+        }
+      }
     } else {
       gwEntries = [];
     }
@@ -7974,7 +8011,7 @@ create policy "Allow public read/write orders" on public.orders
       $('gwTabSetup').classList.toggle('hidden', tab !== 'setup');
       $('gwTabEntries').classList.toggle('hidden', tab !== 'entries');
       $('gwTabWheel').classList.toggle('hidden', tab !== 'wheel');
-      if (tab === 'wheel') renderWheelTab();
+      if (tab === 'entries' || tab === 'wheel') loadGwData();
     });
   });
 
