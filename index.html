@@ -1308,7 +1308,7 @@ create policy "Allow public read/write orders" on public.orders
         `• 🔴 *Notifikasi Habis Otomatis:* Kalau masa berlangganan telah selesai, tampilan durasi di web akan otomatis berubah menjadi _"Durasi sudah habis;("_.\n` +
         `• 🏷️ *Stempel Status Garansi:* Kakak bisa lihat status klaim garansi Kakak langsung dari halaman web yang sama. Berikut Mimin berikan link untuk website khusus Kakak, langsung dipencet saja yaa~ \n\n` +
         `> \`${linkWebGaransi}\`\n\n` +
-        `Kalau ada satu hal aja yang kurang jelas, jangan sungkan buat tanya mimin ya Kak! Mimin bakal dengan senang hati bantu jelasin. Terima kasih banyak sekali lagi, sehat dan sukses selalu buat Kak *${cleanCustomerName}*!  ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧ 🌸✨`
+        `Kalau ada satu hal aja yang kurang jelas, jangan sungkan buat tanya mimin ya Kak! Mimin bakal dengan senang hati bantu jelasin. Terima kasih banyak sekali lagi, sehat dan sukses selalu buat Kak *${cleanCustomerName}*!  ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧`
       );
     }
 
@@ -2466,9 +2466,13 @@ create policy "Allow public read/write orders" on public.orders
         const cmsLive = (window.ArchieLiveCms && window.ArchieLiveCms.getCached) ? window.ArchieLiveCms.getCached() : (window.ARCHIE_DEFAULT_CMS || {});
         const admUi = (cmsLive && cmsLive.adminUi) ? cmsLive.adminUi : ((window.ARCHIE_DEFAULT_CMS && window.ARCHIE_DEFAULT_CMS.adminUi) || {});
         const fhDir = Array.isArray(admUi.fhDirectory) ? admUi.fhDirectory : [];
+        window.__arcFhMode = window.__arcFhMode || {};
+        window.__arcFhKendala = window.__arcFhKendala || {};
         const selFhIdx = Number(window.__arcSelectedFh[order.id] || 0);
         const activeFh = fhDir[selFhIdx] || { name: 'FH Supplier', contact: '', specialty: 'Semua App' };
-        const fhOrderText = buildFhOrderConvertedText(order, activeFh, custInputVal, wibMeta, admUi.fhOrderTemplate);
+        const curFhMode = window.__arcFhMode[order.id] === 'claim' ? 'claim' : 'order';
+        const activeFhTpl = curFhMode === 'claim' ? admUi.fhClaimTemplate : admUi.fhOrderTemplate;
+        const fhOrderText = buildFhOrderConvertedText(order, activeFh, custInputVal, wibMeta, activeFhTpl, { mode: curFhMode, kendala: window.__arcFhKendala[order.id] || '' });
 
         const cwList = (Array.isArray(admUi.copywritingTemplates) && admUi.copywritingTemplates.length > 0)
           ? admUi.copywritingTemplates
@@ -2675,8 +2679,21 @@ create policy "Allow public read/write orders" on public.orders
               <!-- SLIDE 2: TEXT CONVERTER KE FH (2 KOLOM + JAM WIB REALTIME) -->
               <div data-arc-slide-panel="${order.id}:1" class="${curSlide === 1 ? '' : 'hidden'} rounded-2xl ${pTheme.panelBg} border p-3 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="text-[11px] font-black text-[#4A2036]">🤝 Text Converter Order ke FH</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[9.5px] font-black tabular-nums">🕒 ${wibMeta.timeStr} • ${wibMeta.greeting}</span>
+                  <span class="text-[11px] font-black text-[#4A2036]">🤝 Text Converter ke FH</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="select-fh-mode" data-id="${order.id}" data-mode="order" class="px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ${curFhMode === 'order' ? 'bg-[#4A2036] text-[#FFE066] border-[#4A2036]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]'}">📦 Order Baru (1A)</button>
+                    <button type="button" data-action="select-fh-mode" data-id="${order.id}" data-mode="claim" class="px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ${curFhMode === 'claim' ? 'bg-[#D83162] text-white border-[#D83162]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]'}">🛠️ Klaim Garansi FH (1B)</button>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[9.5px] font-black tabular-nums">🕒 ${wibMeta.timeStr} • ${wibMeta.greeting}</span>
+                  </div>
+                </div>
+                <div data-fh-kendala-wrap="${order.id}" class="${curFhMode === 'claim' ? '' : 'hidden'} rounded-xl bg-[#FFF0F6] border border-[#F5B8CE] p-2 space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-[9.5px] font-black uppercase tracking-wider text-[#9B2358]">🛠️ Isi Kendala untuk Laporan Garansi FH:</span>
+                    <div class="flex flex-wrap gap-1">
+                      ${['Kena Limit', 'Logout Sendiri', 'Tidak Bisa Login', 'Premium Hilang'].map(kChip => `<button type="button" data-action="fh-kendala-chip" data-id="${order.id}" data-chip="${kChip}" class="px-1.5 py-0.5 rounded-md bg-white hover:bg-[#FFE0EC] border border-[#F5B8CE] text-[9px] font-extrabold text-[#9B2358] cursor-pointer">+ ${kChip}</button>`).join('')}
+                    </div>
+                  </div>
+                  <input type="text" data-fh-kendala-input="${order.id}" value="${String((window.__arcFhKendala && window.__arcFhKendala[order.id]) || '').replace(/"/g, '&quot;')}" placeholder="Tulis kendala customer (kosong = [Kendala])..." class="w-full px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[10.5px] font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                   <div class="md:col-span-5 space-y-1.5">
@@ -2987,6 +3004,7 @@ create policy "Allow public read/write orders" on public.orders
         .replace(/\{password\}|\{password_email_customer\}/gi, accPass)
         .replace(/\{phone\}|\{nomor_customer\}/gi, parsed.phone || '-')
         .replace(/\{fh_note\}|\{catatan_fh\}/gi, fhNoteVal || '-')
+        .replace(/\{kendala\}/gi, (opts.kendala && String(opts.kendala).trim()) ? String(opts.kendala).trim() : '[Kendala]')
         .replace(/\{extra_account_info\}\n?/gi, extraAccBlock ? (extraAccBlock + '\n') : '')
         .replace(/\{warranty_url\}|\{link_garansi\}/gi, wUrl)
         .replace(/\{pin\}|\{access_pin\}/gi, pin)
@@ -3001,7 +3019,7 @@ create policy "Allow public read/write orders" on public.orders
       return out.replace(/\n{4,}/g, '\n\n\n').trim();
     }
 
-    function buildFhOrderConvertedText(order, fhObj, custInputVal, wibMeta, tplStr) {
+    function buildFhOrderConvertedText(order, fhObj, custInputVal, wibMeta, tplStr, opts) {
       const code = formatOrderCode(order.id, order);
       const wInfo = parseWarrantyAndDurationFromOrder(order);
       const parsed = parseStructuredCustData(custInputVal);
@@ -3046,6 +3064,10 @@ create policy "Allow public read/write orders" on public.orders
       if (fhNoteStr) condLines.push('```Catatan``` : *' + fhNoteStr + '*');
       const condBlock = condLines.length ? condLines.join('\n') : '';
 
+      const isClaimMode = Boolean(opts && opts.mode === 'claim');
+      const kendalaVal = (opts && opts.kendala !== undefined)
+        ? String(opts.kendala || '').trim()
+        : String((window.__arcFhKendala && window.__arcFhKendala[order.id]) || '').trim();
       const defaultTpl =
         "Selamatt {greeting_wib}, Kakk {fh_name}\n" +
         "Aku ada pesanan sebagai berikutt:\n\n" +
@@ -3055,11 +3077,27 @@ create policy "Allow public read/write orders" on public.orders
         "{customer_input}\n" +
         "> ```Kode Tracking``` : *{order_code}*\n\n" +
         "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡";
+      const defaultClaimTpl =
+        "Selamat {greeting_wib}, Kakk {fh_name}\n" +
+        "Aku ada laporan garansii nih:\n" +
+        "```Kendala``` : *{kendala}*\n" +
+        "```Produk/Aplikasi``` : *{product_name}*\n" +
+        "```Tipe Langganan``` : *{subscription_type}*\n" +
+        "```Durasi Langganan``` : *{duration_label}*\n" +
+        "{customer_input}\n" +
+        "> ```Kode Tracking``` : *{order_code}*\n" +
+        "Mohon bantuannya yaa Kakk\n" +
+        "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡";
 
-      let tpl = (fhObj && fhObj.customTemplate && String(fhObj.customTemplate).trim()) ? String(fhObj.customTemplate) : ((tplStr && String(tplStr).trim()) ? String(tplStr) : defaultTpl);
-      // Upgrade otomatis template lama agar hanya Kode Tracking yang pakai quote (>) dan sudah ada Tipe Langganan
-      if (!/tipe\s*langganan|\{subscription_type\}|\{tipe_langganan\}/i.test(tpl) || />\s*(?:```Produk\/Aplikasi```|✦)/i.test(tpl)) {
-        tpl = defaultTpl;
+      let tpl;
+      if (isClaimMode) {
+        tpl = (tplStr && String(tplStr).trim()) ? String(tplStr) : defaultClaimTpl;
+      } else {
+        tpl = (fhObj && fhObj.customTemplate && String(fhObj.customTemplate).trim()) ? String(fhObj.customTemplate) : ((tplStr && String(tplStr).trim()) ? String(tplStr) : defaultTpl);
+        // Upgrade otomatis template lama agar hanya Kode Tracking yang pakai quote (>) dan sudah ada Tipe Langganan
+        if (!/tipe\s*langganan|\{subscription_type\}|\{tipe_langganan\}/i.test(tpl) || />\s*(?:```Produk\/Aplikasi```|✦)/i.test(tpl)) {
+          tpl = defaultTpl;
+        }
       }
       const rawFhName = (fhObj && fhObj.name) ? String(fhObj.name) : '';
       const fhName = rawFhName
@@ -3073,6 +3111,7 @@ create policy "Allow public read/write orders" on public.orders
         fhObj,
         custInputVal,
         condBlock,
+        kendala: kendalaVal || '[Kendala]',
         useDurationForPlan: true
       });
     }
@@ -3305,7 +3344,9 @@ create policy "Allow public read/write orders" on public.orders
           const mCust = rawPlan.match(/CUST_DATA:([^|\]]+)/i);
           const outEl = card.querySelector(`textarea[data-fh-output="${id}"]`);
           if (outEl) {
-            const nextTxt = buildFhOrderConvertedText(order, activeFh, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), admUi.fhOrderTemplate);
+            const curMode = (window.__arcFhMode && window.__arcFhMode[id] === 'claim') ? 'claim' : 'order';
+            const tplUse = curMode === 'claim' ? admUi.fhClaimTemplate : admUi.fhOrderTemplate;
+            const nextTxt = buildFhOrderConvertedText(order, activeFh, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), tplUse, { mode: curMode, kendala: (window.__arcFhKendala && window.__arcFhKendala[id]) || '' });
             outEl.value = nextTxt;
             if (window.__arcTextDrafts) window.__arcTextDrafts['fh:' + id] = nextTxt;
           }
@@ -3325,7 +3366,9 @@ create policy "Allow public read/write orders" on public.orders
           const cmsLive = (window.ArchieLiveCms && (window.ArchieLiveCms.current || (window.ArchieLiveCms.getCached && window.ArchieLiveCms.getCached()))) || {};
           const rawPlan = String(order.plan_label || '');
           const mCust = rawPlan.match(/CUST_DATA:([^|\]]+)/i);
-          const nextTxt = buildFhOrderConvertedText(order, { name: inp.value.trim() }, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), cmsLive.adminUi && cmsLive.adminUi.fhOrderTemplate);
+          const curMode = (window.__arcFhMode && window.__arcFhMode[id] === 'claim') ? 'claim' : 'order';
+          const tplUse = cmsLive.adminUi ? (curMode === 'claim' ? cmsLive.adminUi.fhClaimTemplate : cmsLive.adminUi.fhOrderTemplate) : '';
+          const nextTxt = buildFhOrderConvertedText(order, { name: inp.value.trim() }, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), tplUse, { mode: curMode, kendala: (window.__arcFhKendala && window.__arcFhKendala[id]) || '' });
           if (outEl) {
             outEl.value = nextTxt;
             outEl.dataset.userDirty = '1';
@@ -3445,13 +3488,65 @@ create policy "Allow public read/write orders" on public.orders
         const selIdx = Number((window.__arcSelectedFh && window.__arcSelectedFh[id]) || 0);
         const activeFh = fhDir[selIdx] || { name: '' };
         const mCust = String(order.plan_label || '').match(/\|CUST_DATA:([^|\]]+)/i);
-        const nextTxt = buildFhOrderConvertedText(order, activeFh, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), admUi.fhOrderTemplate);
+        const curMode = (window.__arcFhMode && window.__arcFhMode[id] === 'claim') ? 'claim' : 'order';
+        const tplUse = curMode === 'claim' ? admUi.fhClaimTemplate : admUi.fhOrderTemplate;
+        const customNameInp = container.querySelector(`input[data-action="custom-fh-name"][data-id="${id}"]`);
+        const fhObjUse = (customNameInp && customNameInp.value.trim()) ? { name: customNameInp.value.trim() } : activeFh;
+        const nextTxt = buildFhOrderConvertedText(order, fhObjUse, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), tplUse, { mode: curMode, kendala: (window.__arcFhKendala && window.__arcFhKendala[id]) || '' });
         const outEl = container.querySelector(`textarea[data-fh-output="${id}"]`);
         if (outEl) {
           outEl.value = nextTxt;
           window.__arcTextDrafts['fh:' + id] = nextTxt;
         }
       };
+
+      container.querySelectorAll('button[data-action="select-fh-mode"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const mode = btn.getAttribute('data-mode') === 'claim' ? 'claim' : 'order';
+          window.__arcLastInteractAt = Date.now();
+          window.__arcFhMode = window.__arcFhMode || {};
+          window.__arcFhMode[id] = mode;
+          const card = btn.closest('[data-order-card]') || container;
+          card.querySelectorAll(`button[data-action="select-fh-mode"][data-id="${id}"]`).forEach(b => {
+            const bm = b.getAttribute('data-mode');
+            const isAct = bm === mode;
+            if (bm === 'claim') {
+              b.className = 'px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ' + (isAct ? 'bg-[#D83162] text-white border-[#D83162]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]');
+            } else {
+              b.className = 'px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ' + (isAct ? 'bg-[#4A2036] text-[#FFE066] border-[#4A2036]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]');
+            }
+          });
+          const kw = card.querySelector(`[data-fh-kendala-wrap="${id}"]`);
+          if (kw) kw.classList.toggle('hidden', mode !== 'claim');
+          refreshFhOutputForOrder(id);
+        });
+      });
+
+      container.querySelectorAll('input[data-fh-kendala-input]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const id = inp.getAttribute('data-fh-kendala-input');
+          window.__arcLastInteractAt = Date.now();
+          window.__arcFhKendala = window.__arcFhKendala || {};
+          window.__arcFhKendala[id] = inp.value;
+          refreshFhOutputForOrder(id);
+        });
+      });
+
+      container.querySelectorAll('button[data-action="fh-kendala-chip"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const chip = btn.getAttribute('data-chip') || '';
+          window.__arcLastInteractAt = Date.now();
+          window.__arcFhKendala = window.__arcFhKendala || {};
+          const cur = String(window.__arcFhKendala[id] || '').trim();
+          const next = cur ? (cur.toLowerCase().includes(chip.toLowerCase()) ? cur : (cur + ', ' + chip)) : chip;
+          window.__arcFhKendala[id] = next;
+          const inp = container.querySelector(`input[data-fh-kendala-input="${id}"]`);
+          if (inp) inp.value = next;
+          refreshFhOutputForOrder(id);
+        });
+      });
 
       container.querySelectorAll('input[data-fh-note-input]').forEach(inp => {
         inp.addEventListener('input', () => {
@@ -5291,7 +5386,7 @@ create policy "Allow public read/write orders" on public.orders
       saveBtnText: "📸 Simpan Gambar Struk (Ke Galeri HP)"
     },
     adminUi: {
-      templateSchemaVersion: 2,
+      templateSchemaVersion: 3,
       fhDirectory: [],
       fhOrderTemplate:
         "Selamatt {greeting_wib}, Kakk {fh_name}\n" +
@@ -5301,6 +5396,17 @@ create policy "Allow public read/write orders" on public.orders
         "```Durasi Langganan``` : *{duration_label}*\n" +
         "{customer_input}\n" +
         "> ```Kode Tracking``` : *{order_code}*\n\n" +
+        "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡",
+      fhClaimTemplate:
+        "Selamat {greeting_wib}, Kakk {fh_name}\n" +
+        "Aku ada laporan garansii nih:\n" +
+        "```Kendala``` : *{kendala}*\n" +
+        "```Produk/Aplikasi``` : *{product_name}*\n" +
+        "```Tipe Langganan``` : *{subscription_type}*\n" +
+        "```Durasi Langganan``` : *{duration_label}*\n" +
+        "{customer_input}\n" +
+        "> ```Kode Tracking``` : *{order_code}*\n" +
+        "Mohon bantuannya yaa Kakk\n" +
         "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡",
       quickChatPendingTpl:
         "Halo kak {customer_name}! Rincian pesanan {order_code} — {product_name} ({plan_label}) setelah diskon spin {discount_pct} jadi total {total_price} yaa~ Kode QRIS dinamisnya sudah Mimin kirim di web, silakan di-scan sebelum 5 menit habis!",
@@ -5317,13 +5423,13 @@ create policy "Allow public read/write orders" on public.orders
           id: "cw_handover",
           icon: "📦",
           label: "Kirim Akun",
-          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Akun {product_name} ({plan_label}) untuk pesanan {order_code} sudah siap dipakai yaa!\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Jangan lupa kirim SS bukti login awal maksimal 1x12 jam biar garansinya aktif yaa! ♡"
+          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Akun {product_name} ({plan_label}) untuk pesanan {order_code} sudah siap dipakai yaa!\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Jangan lupa kirim SS bukti login awal maksimal 1x12 jam biar garansinya aktif yaa! ♡\nBerikut Mimin berikan copy-paste terpisah untuk gmail dan password-nya yaa Kak ♡"
         },
         {
           id: "cw_ss_login",
           icon: "📸",
           label: "Ingetin SS Awal",
-          template: "Halo selamatt {greeting_wib} Kak {customer_name}, Mimin izin ingetin sebentar yaa buat kirim screenshot bukti login awal {product_name} ({order_code}) biar stempel garansi Kakak langsung aktif di Portal Garansi! ( ˙꒳​˙ )"
+          template: "Halo selamatt {greeting_wib} Kak {customer_name}, Mimin izin ingetin sebentar yaa buat kirim screenshot bukti login awal {product_name} ({order_code}) biar stempel garansi Kakak langsung aktif di Portal Garansi!\n( ˙꒳​˙ )"
         },
         {
           id: "cw_h1",
@@ -5335,19 +5441,37 @@ create policy "Allow public read/write orders" on public.orders
           id: "cw_renew",
           icon: "🔄",
           label: "Convert Renewal Account",
-          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Gimanaa pemakaian {product_name} selama inii? Jangan lupa hari ini jadwal renewal yaa Kakk~ Berikut aku berikan informasi terkait login kembalinya:\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Selamat menikmati kembali langganannya yaaw Kakk! Bilamana ada kendala, langsung chat aku ajaa ~(˘▽˘~)"
+          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Gimanaa pemakaian {product_name} selama inii? Jangan lupa hari ini jadwal renewal yaa Kakk~ Berikut aku berikan informasi terkait login kembalinya:\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Habis ini aku kirimkan copy-paste terpisah juga yaa\nSelamat menikmati kembali langganannya yaaw Kakk! Bilamana ada kendala, langsung chat aku ajaa ~(˘▽˘~)"
         },
         {
           id: "cw_claim",
           icon: "🛡️",
           label: "Proses Garansi",
-          template: "Halo {greeting_wib} Kak {customer_name}, laporan kendala {product_name} ({order_code}) sudah Mimin terima yaa. Lagi Mimin cek & proses klaim garansinya sesuai SLA 1x24 jam. Mohon ditunggu update dari Mimin Archie! ♡( ◡‿◡ )"
+          template: "Halo {greeting_wib} Kak {customer_name}, laporan kendala {product_name} ({order_code}) sudah Mimin terima yaa. Lagi Mimin cek & proses klaim garansinya sesuai SLA 1x24 jam. Mohon ditunggu update dari Mimin Archie!\n♡( ◡‿◡ )"
         },
         {
           id: "cw_delay",
           icon: "🙏",
           label: "Maaf Delay",
-          template: "Halo {greeting_wib} Kak {customer_name}, mohon maaf banget yaa pesanan {order_code} ({product_name}) agak sedikit menunggu karena antrean lagi ramai. Mimin lagi kebut prosesnya, begitu beres langsung Mimin kirim ke Kakak! ✨"
+          template: "Halo {greeting_wib} Kak {customer_name}, mohon maaf banget yaa pesanan {order_code} ({product_name}) agak sedikit menunggu karena antrean lagi ramai. Mimin lagi kebut prosesnya, begitu beres langsung Mimin kirim ke Kakak!"
+        },
+        {
+          id: "cw_garansi_aktif",
+          icon: "✅",
+          label: "Garansi Aktif",
+          template: "Mantap, SS login udah masuk! Garansi *{order_code}* resmi *AKTIF* sampai *{exp_date}* ya kak~ Selamat menikmati! ⸜(｡˃ ᵕ ˂ )⸝♡"
+        },
+        {
+          id: "cw_claim_done",
+          icon: "🎉",
+          label: "Klaim Beres",
+          template: "Kabar baik kak {customer_name}! Klaim garansi *{order_code}* udah beres ya 🎉\nAkun penggantinya Mimin kirim di bubble bawah (jangan lupa SS login ulang & cek update tiketnya di {warranty_url}).\nMaaf atas ketidaknyamanannya kemarin ya kak~ ⸜(｡˃ ᵕ ˂ )⸝♡"
+        },
+        {
+          id: "cw_void",
+          icon: "🚫",
+          label: "Info Garansi VOID",
+          template: "Halo kak {customer_name}, setelah Mimin cek untuk *{order_code}*, terdeteksi pelanggaran aturan garansi (*[alasan: ubah password / ganti PIN / melebihi batas device]*).\nSesuai T.O.S yang disetujui saat checkout, dengan berat hati status garansi otomatis berubah menjadi *VOID* (hangus) ya kak. Terima kasih atas pengertiannya."
         }
       ],
       waHandoverTemplate:
@@ -5380,7 +5504,7 @@ create policy "Allow public read/write orders" on public.orders
         "Mimin mohon untuk setiap informasi yang mimin kirimkan dibaca dengan seksama yaa~ Apabila ada keluhan atau keinginan kakak yang sudah di luar kemampuan/keharusan mimin, sayangnya mimin tidak dapat membantu.. Dan mimin memohon untuk bersabar ya.. karena ada beberapa momen dimana mimin tidak bisa langsung muncul untuk membantu Kakak. _Estimasi maksimal adalah 1 jam di waktu kerja untuk mimin membalas pesan Kakak._ Apabila mimin belum membalas, Kakak dipersilahkan untuk misscall mimin dalam *batasan yang wajar* yaa~ Mimin akan selalu bertanggung jawab akan hal-hal yang *di bawah kewajiban mimin!*\n" +
         "(=^ ^=)\n\n" +
         "Kalau ada satu hal aja yang kurang jelas, jangan sungkan buat tanya mimin ya Kak! Mimin bakal dengan senang hati bantu jelasin. Terima kasih banyak sekali lagi, sehat dan sukses selalu buat Kak *{customer_name}*!\n" +
-        "ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧ 🌸✨"
+        "ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧"
     }
   };
 
@@ -5398,9 +5522,10 @@ create policy "Allow public read/write orders" on public.orders
         }
       }
     });
-    if (out && out.adminUi && base && base.adminUi && Number((over && over.adminUi && over.adminUi.templateSchemaVersion) || 0) < 2) {
-      out.adminUi.templateSchemaVersion = 2;
+    if (out && out.adminUi && base && base.adminUi && Number((over && over.adminUi && over.adminUi.templateSchemaVersion) || 0) < 3) {
+      out.adminUi.templateSchemaVersion = 3;
       out.adminUi.fhOrderTemplate = base.adminUi.fhOrderTemplate;
+      out.adminUi.fhClaimTemplate = base.adminUi.fhClaimTemplate;
       out.adminUi.copywritingTemplates = JSON.parse(JSON.stringify(base.adminUi.copywritingTemplates || []));
       out.adminUi.waHandoverTemplate = base.adminUi.waHandoverTemplate;
       out.adminUi.quickChatPendingTpl = base.adminUi.quickChatPendingTpl;
