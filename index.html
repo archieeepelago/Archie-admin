@@ -521,6 +521,9 @@
         <button type="button" data-filter="ACTION" class="adm-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#7A4961] border border-[#F5B8CE] hover:bg-[#FFE0EC] transition cursor-pointer">
           🔥 Perlu Tindakan (<span id="badgeCountAction">0</span>)
         </button>
+        <button type="button" data-filter="STOCK" class="adm-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#7A4961] border border-[#F5B8CE] hover:bg-[#FFE0EC] transition cursor-pointer">
+          🔍 Cek Stok (<span id="badgeCountStock">0</span>)
+        </button>
         <button type="button" data-filter="SECRET" class="adm-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#7A4961] border border-[#F5B8CE] hover:bg-[#FFE0EC] transition cursor-pointer">
           👀 Secret Menu (<span id="badgeCountSecret">0</span>)
         </button>
@@ -2002,12 +2005,19 @@ create policy "Allow public read/write orders" on public.orders
       document.getElementById('statPaidRevenue').textContent = formatRp(paidRev);
       document.getElementById('statPaidCountSub').textContent = `${paidList.length} lunas • Hemat ${formatRp(paidSaved)}`;
 
+      const stockWaitCount = allOrders.filter(o =>
+        o.status === 'CHECKING_STOCK' || o.status === 'STOCK_READY'
+      ).length;
       const actionCount = allOrders.filter(o =>
+        o.status === 'CHECKING_STOCK' ||
+        o.status === 'STOCK_READY' ||
         o.status === 'WAITING_SECRET_PRICE' ||
         o.status === 'SECRET_PRICE_SENT' ||
         o.status === 'WAITING_QRIS' ||
         o.status === 'QRIS_SENT'
       ).length;
+      const badgeStock = document.getElementById('badgeCountStock');
+      if (badgeStock) badgeStock.textContent = stockWaitCount;
 
       const badgeAll = document.getElementById('badgeCountAll');
       if (badgeAll) badgeAll.textContent = allOrders.length;
@@ -2034,10 +2044,18 @@ create policy "Allow public read/write orders" on public.orders
       let filtered = allOrders;
       if (currentFilter === 'ACTION') {
         filtered = allOrders.filter(o =>
+          o.status === 'CHECKING_STOCK' ||
+          o.status === 'STOCK_READY' ||
           o.status === 'WAITING_SECRET_PRICE' ||
           o.status === 'SECRET_PRICE_SENT' ||
           o.status === 'WAITING_QRIS' ||
           o.status === 'QRIS_SENT'
+        );
+      } else if (currentFilter === 'STOCK') {
+        filtered = allOrders.filter(o =>
+          o.status === 'CHECKING_STOCK' ||
+          o.status === 'STOCK_READY' ||
+          o.status === 'OUT_OF_STOCK'
         );
       } else if (currentFilter === 'SECRET') {
         filtered = allOrders.filter(o =>
@@ -2173,6 +2191,12 @@ create policy "Allow public read/write orders" on public.orders
               <span class="timer-val">${remSec <= 0 ? 'Habis' : formatMMSS(remSec)}</span>
             </span>
           `;
+        } else if (status === 'CHECKING_STOCK') {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-black animate-pulse shadow-sm">🔍 CEK STOK</span>`;
+        } else if (status === 'STOCK_READY') {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✅ STOK READY (SPIN)</span>`;
+        } else if (status === 'OUT_OF_STOCK') {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-black">🚫 STOK HABIS</span>`;
         } else if (status === 'PAID') {
           statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✅ LUNAS</span>`;
         } else {
@@ -2233,7 +2257,13 @@ create policy "Allow public read/write orders" on public.orders
           `;
         }
 
-        // Action Panel 2: WAITING_QRIS or QRIS_SENT (Focused Pure QR Square Auto-Crop!)
+        // Action Panel 1.5: ACC STOK DULU (CHECKING_STOCK / STOCK_READY / OUT_OF_STOCK)
+        let stockActionHtml = '';
+        if (typeof window.ArchieAdminBuildStockPanel === 'function') {
+          stockActionHtml = window.ArchieAdminBuildStockPanel(order, orderCode);
+        }
+
+                // Action Panel 2: WAITING_QRIS or QRIS_SENT (Focused Pure QR Square Auto-Crop!)
         let qrisActionHtml = '';
         if (status === 'WAITING_QRIS' || status === 'QRIS_SENT') {
           const previewSrc = draft.qrisImageUrl || order.qris_image_url || '';
@@ -2670,9 +2700,10 @@ create policy "Allow public read/write orders" on public.orders
               <div data-arc-slide-panel="${order.id}:0" class="${curSlide === 0 ? '' : 'hidden'} space-y-2.5">
                 ${custInputBoxHtml}
                 ${secretActionHtml}
+                ${stockActionHtml}
                 ${qrisActionHtml}
                 ${feedbackHtml}
-                ${(!secretActionHtml && !qrisActionHtml && !feedbackHtml) ? `
+                ${(!secretActionHtml && !qrisActionHtml && !stockActionHtml && !feedbackHtml) ? `
                   <div class="rounded-xl p-2.5 ${pTheme.panelBg} border text-[11px] font-bold text-[#6D3B53] flex flex-wrap items-center justify-between gap-2">
                     <span>✅ Pembayaran lunas (${formatRp(order.final_price)} • Diskon ${order.discount_pct || 0}%)</span>
                     <button type="button" data-action="copy-nominal" data-nominal="${order.final_price}" class="px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#D83162] text-[10px] font-black cursor-pointer">📋 Copy Nominal</button>
@@ -4414,6 +4445,16 @@ create policy "Allow public read/write orders" on public.orders
         }
         if (client && typeof client.rpc === 'function') {
           client.rpc('sync_loyalty_on_order_status', { p_order_id: String(orderId), p_action: 'PAID', p_max_stamps: 7 }).then(() => {}, () => {});
+          const ordObj = allOrders.find(o => String(o.id) === String(orderId));
+          const rawPl = String((ordObj && ordObj.plan_label) || '');
+          const mPelStamp = rawPl.match(/\|PELIPUR_STAMP:(\d+)/i);
+          const loyCode = (ordObj && ordObj.loyalty_code) || (rawPl.match(/\|LOY_CODE:([^|\]]+)/i) || [])[1] || '';
+          if (mPelStamp && loyCode) {
+            const extraStamps = Math.max(1, Number(mPelStamp[1]) || 1);
+            client.rpc('adjust_loyalty_stamps_admin', { p_loyalty_code: String(loyCode).trim(), p_delta: extraStamps, p_max_stamps: 7 }).then(() => {
+              showAdminToast(`🎟️ Bonus +${extraStamps} Stempel Loyalty (Voucher Pelipur Lara) otomatis dikreditkan ke ${loyCode}!`);
+            }, () => {});
+          }
         }
       } catch (e) {}
 
@@ -8440,5 +8481,293 @@ create policy "Allow public read/write orders" on public.orders
 })();
 </script>
 
+
+<!-- =====================================================
+     ARCHIE_ADMIN_STOCK_GATE_V1: ACC STOK DULU + PLAN B + STOK HABIS + SEMUA PILIHAN VOUCHER
+     ===================================================== -->
+<div id="adminStockOutModal" class="fixed inset-0 z-[130] hidden items-center justify-center p-3 sm:p-4 bg-[#381427]/55 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-[26px] bg-[#FFF5F8] border-2 border-[#F5C2D7] shadow-2xl overflow-hidden text-[#4A2036]">
+    <div class="px-4 py-3 bg-[#FFE4EE] border-b border-[#F5C2D7] flex items-center justify-between">
+      <div class="text-xs sm:text-sm font-black text-[#4A2036]">🚫 Tandai Stok Habis &amp; Pilih Voucher</div>
+      <button type="button" id="admSoCloseBtn" class="w-7 h-7 rounded-full bg-white border border-[#F5C2D7] text-[#7A4961] text-xs font-black cursor-pointer">✕</button>
+    </div>
+    <div class="p-4 space-y-3 max-h-[82vh] overflow-y-auto">
+      <div class="rounded-2xl bg-white border border-[#F5C2D7] p-3 text-xs space-y-0.5">
+        <div id="admSoOrderTitle" class="font-black text-[#4A2036]">ARC-0000 • Produk</div>
+        <div id="admSoPlanBInfo" class="text-[11px] font-bold text-[#9B2358]">Plan B: Kabari dulu via WA</div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-black text-[#4A2036]">💡 Catatan Alternatif untuk Customer (opsional)</label>
+        <input type="text" id="admSoAltNoteInput" placeholder="Contoh: Adanya 1P2U 1 Bulan / 1P1U 7 Hari"
+               class="w-full px-3 py-2 rounded-xl bg-white border border-[#F5C2D7] text-xs font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-black text-[#4A2036]">🎟️ Pilih Voucher Pelipur Lara (berlaku 24 jam, 1× pakai):</div>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <input type="radio" name="admSoVoucherType" value="NONE" class="accent-[#D83162]" />
+          <span class="text-[11.5px] font-extrabold text-[#4A2036]">Tanpa Voucher (cuma info stok habis)</span>
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="admSoVoucherType" value="PCT" checked class="accent-[#D83162]" />
+            <span class="text-[11.5px] font-extrabold text-[#4A2036]">Ekstra Diskon % <span class="text-[10px] text-[#9A637B]">(stack Spin)</span></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <input type="number" id="admSoPctVal" value="2" min="1" max="30" class="w-14 px-2 py-1 rounded-lg bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-black text-center text-[#D83162]" />
+            <span class="text-xs font-black text-[#7A4961]">%</span>
+          </div>
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="admSoVoucherType" value="RP" class="accent-[#D83162]" />
+            <span class="text-[11.5px] font-extrabold text-[#4A2036]">Potongan Nominal Rp</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] font-black text-[#7A4961]">Rp</span>
+            <input type="number" id="admSoRpVal" value="2000" min="500" step="500" class="w-20 px-2 py-1 rounded-lg bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-black text-center text-[#D83162]" />
+          </div>
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="admSoVoucherType" value="STAMP" class="accent-[#D83162]" />
+            <span class="text-[11.5px] font-extrabold text-[#4A2036]">Bonus Stempel Loyalty <span class="text-[10px] text-[#9A637B]">(cair saat PAID)</span></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-black text-[#7A4961]">+</span>
+            <input type="number" id="admSoStampVal" value="1" min="1" max="3" class="w-12 px-2 py-1 rounded-lg bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-black text-center text-[#D83162]" />
+          </div>
+        </label>
+      </div>
+
+      <button type="button" id="admSoConfirmBtn" class="w-full py-2.5 px-4 rounded-2xl bg-[#D83162] hover:bg-[#B82555] text-white text-xs font-black shadow-md transition cursor-pointer">
+        🚫 Konfirmasi Stok Habis &amp; Update Layar Customer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var PLAN_B_LABELS = {
+    WA_NOTIFY: '💬 Kabari dulu via WA',
+    NEAREST_VARIANT: '✨ Tawarkan durasi/varian terdekat',
+    AUTO_CANCEL: '❌ Cancel aja kalau kosong'
+  };
+  var activeStockOutOrderId = null;
+
+  function parseStockMeta(voidReasonStr) {
+    var s = String(voidReasonStr || '');
+    var idx = s.indexOf('STOCK_META:');
+    if (idx === -1) return {};
+    try { return JSON.parse(s.slice(idx + 'STOCK_META:'.length)); } catch (e) { return {}; }
+  }
+
+  function getStoreBaseUrl() {
+    var inp = document.getElementById('customStoreUrlInput');
+    var u = inp ? String(inp.value || '').trim() : '';
+    if (!u) u = window.location.origin;
+    return u.replace(/\/+$/, '');
+  }
+
+  function formatVoucherSummary(v) {
+    if (!v || !v.type || v.type === 'NONE') return 'Tanpa Voucher';
+    if (v.type === 'PCT') return 'Ekstra Diskon +' + (Number(v.value) || 2) + '% (' + (v.code || 'SORRY') + ')';
+    if (v.type === 'RP') return 'Potongan ' + (typeof formatRp === 'function' ? formatRp(Number(v.value) || 0) : ('Rp ' + v.value)) + ' (' + (v.code || 'SORRY') + ')';
+    if (v.type === 'STAMP') return 'Bonus +' + (Number(v.value) || 1) + ' Stempel Loyalty (' + (v.code || 'SORRY') + ')';
+    return 'Tanpa Voucher';
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  window.ArchieAdminBuildStockPanel = function(order, orderCode) {
+    var st = String(order.status || '').toUpperCase();
+    if (st !== 'CHECKING_STOCK' && st !== 'STOCK_READY' && st !== 'OUT_OF_STOCK') return '';
+    var meta = parseStockMeta(order.void_reason);
+    var pbCode = meta.planB || (String(order.plan_label || '').match(/\|PLAN_B:([A-Z_]+)/) || [])[1] || 'WA_NOTIFY';
+    var pbText = PLAN_B_LABELS[pbCode] || meta.planBLabel || pbCode;
+
+    if (st === 'CHECKING_STOCK') {
+      return '<div class="rounded-2xl p-3 bg-[#FFF5F8] border-2 border-amber-300 space-y-2.5">'
+        + '<div class="flex flex-wrap items-center justify-between gap-2">'
+        + '<div class="text-[11px] font-black text-[#4A2036]">🔍 Customer Menunggu ACC Stok Dulu (Belum Spin &amp; Belum QRIS)</div>'
+        + '<span class="px-2.5 py-0.5 rounded-full bg-white border border-[#F5C2D7] text-[10px] font-extrabold text-[#9B2358]">Plan B: ' + escHtml(pbText) + '</span>'
+        + '</div>'
+        + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
+        + '<button type="button" data-sg-action="acc-stock" data-id="' + escHtml(order.id) + '" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-sm cursor-pointer">✅ ACC Stok Ready (Buka Spin)</button>'
+        + '<button type="button" data-sg-action="open-stock-out" data-id="' + escHtml(order.id) + '" class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black shadow-sm cursor-pointer">🚫 Stok Habis (+ Pilih Voucher)</button>'
+        + '</div>'
+        + '</div>';
+    }
+
+    if (st === 'STOCK_READY') {
+      return '<div class="rounded-2xl p-3 bg-emerald-50/80 border border-emerald-300 space-y-2">'
+        + '<div class="flex flex-wrap items-center justify-between gap-2">'
+        + '<div class="text-[11px] font-black text-emerald-900">✅ Stok Sudah Di-ACC! Customer bisa langsung Spin Diskon &amp; lanjut bayar.</div>'
+        + '<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800">Plan B: ' + escHtml(pbText) + '</span>'
+        + '</div>'
+        + '<div class="flex flex-wrap items-center gap-2">'
+        + '<button type="button" data-sg-action="copy-wa-ready" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#632B49] text-white text-[11px] font-black cursor-pointer">📋 Copy WA "Stok Ready + Link Lanjut"</button>'
+        + '<button type="button" data-sg-action="open-stock-out" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold cursor-pointer">🚫 Ubah ke Stok Habis</button>'
+        + '</div>'
+        + '</div>';
+    }
+
+    var vSum = formatVoucherSummary(meta.voucher);
+    var noteHtml = meta.stockNote ? ('<div class="text-[11px] font-bold text-[#4A2036] bg-white rounded-xl px-2.5 py-1.5 border border-[#F5C2D7]">💡 Alternatif: ' + escHtml(meta.stockNote) + '</div>') : '';
+    return '<div class="rounded-2xl p-3 bg-rose-50/80 border border-rose-300 space-y-2">'
+      + '<div class="flex flex-wrap items-center justify-between gap-2">'
+      + '<div class="text-[11px] font-black text-rose-900">🚫 Stok Habis — Layar Customer sudah otomatis ter-update</div>'
+      + '<span class="px-2.5 py-0.5 rounded-full bg-[#FFE4EE] border border-[#F5C2D7] text-[10px] font-black text-[#9B2358]">🎟️ ' + escHtml(vSum) + '</span>'
+      + '</div>'
+      + noteHtml
+      + '<div class="flex flex-wrap items-center gap-2">'
+      + '<button type="button" data-sg-action="copy-wa-out" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#632B49] text-white text-[11px] font-black cursor-pointer">📋 Copy WA "Stok Habis + Alternatif"</button>'
+      + '<button type="button" data-sg-action="acc-stock" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[10.5px] font-extrabold cursor-pointer">✅ Ubah ke Ready</button>'
+      + '</div>'
+      + '</div>';
+  };
+
+  async function updateOrderStockStatus(orderId, newStatus, metaObj) {
+    var order = (typeof allOrders !== 'undefined') ? allOrders.find(function(o) { return String(o.id) === String(orderId); }) : null;
+    var patch = { status: newStatus };
+    if (metaObj) patch.void_reason = 'STOCK_META:' + JSON.stringify(metaObj);
+    if (order) {
+      order.status = newStatus;
+      if (patch.void_reason) order.void_reason = patch.void_reason;
+    }
+    if (typeof renderOrdersList === 'function') renderOrdersList(true);
+    if (typeof updateDashboardStatsAndBadges === 'function') updateDashboardStatsAndBadges();
+
+    try {
+      var client = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+      if (client) {
+        await client.from('orders').update(patch).eq('id', orderId);
+      } else if (typeof supabaseRestRequest === 'function') {
+        await supabaseRestRequest('orders?id=eq.' + encodeURIComponent(orderId), { method: 'PATCH', body: JSON.stringify(patch) });
+      }
+    } catch (e) {}
+  }
+
+  function copyWaStockReady(orderId) {
+    var order = allOrders.find(function(o) { return String(o.id) === String(orderId); });
+    if (!order) return;
+    var code = (typeof formatOrderCode === 'function') ? formatOrderCode(order.id, order) : (order.order_code || '');
+    var cust = order.customer_name || order.initials || 'kak';
+    var cleanPlan = String(order.duration_tier || String(order.plan_label || '').split('[')[0]).trim();
+    var resumeLink = getStoreBaseUrl() + '/?resume=' + encodeURIComponent(code);
+    var msg = 'Halo kak ' + cust + ', stok untuk order *' + code + '* (' + (order.product_name || 'Produk') + ' - ' + cleanPlan + ') *READY* ya!\n\n'
+      + 'Langsung lanjut Spin Diskon & QRIS lewat link ini ya kak (nggak perlu isi data ulang):\n' + resumeLink;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).then(function() {
+        if (typeof showAdminToast === 'function') showAdminToast('📋 Template WA "Stok Ready + Link Lanjut" tersalin!');
+      });
+    }
+  }
+
+  function copyWaStockOut(orderId) {
+    var order = allOrders.find(function(o) { return String(o.id) === String(orderId); });
+    if (!order) return;
+    var code = (typeof formatOrderCode === 'function') ? formatOrderCode(order.id, order) : (order.order_code || '');
+    var cust = order.customer_name || order.initials || 'kak';
+    var cleanPlan = String(order.duration_tier || String(order.plan_label || '').split('[')[0]).trim();
+    var meta = parseStockMeta(order.void_reason);
+    var altLine = meta.stockNote ? ('\n\nOpsi alternatif yang ready sekarang: *' + meta.stockNote + '*') : '';
+    var vLine = (meta.voucher && meta.voucher.type && meta.voucher.type !== 'NONE')
+      ? ('\n\nSebagai permintaan maaf, Mimin kasih *Voucher Pelipur Lara: ' + formatVoucherSummary(meta.voucher) + '* yang otomatis nempel di web kalau kakak mau ganti paket lain (berlaku 24 jam) ✨')
+      : '';
+    var resumeLink = getStoreBaseUrl() + '/?resume=' + encodeURIComponent(code);
+    var msg = 'Halo kak ' + cust + ', maaf banget nih setelah Mimin cek ke gudang, stok *' + (order.product_name || 'Produk') + ' - ' + cleanPlan + '* (' + code + ') barusan banget kosong 😭'
+      + altLine + vLine
+      + '\n\nTenang, belum ada pembayaran yang masuk kok. Kakak bisa langsung pilih paket lain di sini (data diri tetap aman):\n' + resumeLink;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).then(function() {
+        if (typeof showAdminToast === 'function') showAdminToast('📋 Template WA "Stok Habis + Alternatif" tersalin!');
+      });
+    }
+  }
+
+  function openStockOutModal(orderId) {
+    var order = allOrders.find(function(o) { return String(o.id) === String(orderId); });
+    if (!order) return;
+    activeStockOutOrderId = orderId;
+    var code = (typeof formatOrderCode === 'function') ? formatOrderCode(order.id, order) : (order.order_code || '');
+    var meta = parseStockMeta(order.void_reason);
+    var pbCode = meta.planB || (String(order.plan_label || '').match(/\|PLAN_B:([A-Z_]+)/) || [])[1] || 'WA_NOTIFY';
+    document.getElementById('admSoOrderTitle').textContent = code + ' • ' + (order.product_name || 'Produk') + ' (' + (order.customer_name || order.initials || '') + ')';
+    document.getElementById('admSoPlanBInfo').textContent = 'Plan B Customer: ' + (PLAN_B_LABELS[pbCode] || pbCode);
+    document.getElementById('admSoAltNoteInput').value = meta.stockNote || '';
+    var m = document.getElementById('adminStockOutModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closeStockOutModal() {
+    activeStockOutOrderId = null;
+    var m = document.getElementById('adminStockOutModal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  }
+
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-sg-action]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-sg-action');
+    var oid = btn.getAttribute('data-id');
+    if (act === 'acc-stock') {
+      var ord = allOrders.find(function(o) { return String(o.id) === String(oid); });
+      var meta = parseStockMeta(ord && ord.void_reason);
+      updateOrderStockStatus(oid, 'STOCK_READY', meta).then(function() {
+        if (typeof playNotificationChime === 'function') playNotificationChime();
+        if (typeof showAdminToast === 'function') showAdminToast('✅ Stok di-ACC Ready! Layar customer langsung terbuka untuk Spin Diskon.');
+      });
+    } else if (act === 'open-stock-out') {
+      openStockOutModal(oid);
+    } else if (act === 'copy-wa-ready') {
+      copyWaStockReady(oid);
+    } else if (act === 'copy-wa-out') {
+      copyWaStockOut(oid);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var cBtn = document.getElementById('admSoCloseBtn');
+    if (cBtn) cBtn.addEventListener('click', closeStockOutModal);
+    var okBtn = document.getElementById('admSoConfirmBtn');
+    if (okBtn) {
+      okBtn.addEventListener('click', async function() {
+        if (!activeStockOutOrderId) return;
+        var oid = activeStockOutOrderId;
+        var ord = allOrders.find(function(o) { return String(o.id) === String(oid); });
+        var prevMeta = parseStockMeta(ord && ord.void_reason);
+        var vTypeEl = document.querySelector('input[name="admSoVoucherType"]:checked');
+        var vType = vTypeEl ? vTypeEl.value : 'NONE';
+        var vVal = 0;
+        if (vType === 'PCT') vVal = Math.max(1, Number(document.getElementById('admSoPctVal').value) || 2);
+        else if (vType === 'RP') vVal = Math.max(500, Number(document.getElementById('admSoRpVal').value) || 2000);
+        else if (vType === 'STAMP') vVal = Math.max(1, Number(document.getElementById('admSoStampVal').value) || 1);
+        var randCode = 'SORRY-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        var voucherObj = vType === 'NONE'
+          ? { type: 'NONE' }
+          : { type: vType, value: vVal, code: randCode, expiresAt: Date.now() + 24 * 3600 * 1000 };
+
+        var nextMeta = {
+          planB: prevMeta.planB || 'WA_NOTIFY',
+          planBLabel: prevMeta.planBLabel || '',
+          stockNote: (document.getElementById('admSoAltNoteInput').value || '').trim(),
+          voucher: voucherObj
+        };
+        await updateOrderStockStatus(oid, 'OUT_OF_STOCK', nextMeta);
+        closeStockOutModal();
+        if (typeof showAdminToast === 'function') {
+          showAdminToast('🚫 Status Stok Habis terkirim realtime ke layar customer!' + (vType !== 'NONE' ? (' (' + formatVoucherSummary(voucherObj) + ')') : ''));
+        }
+      });
+    }
+  });
+})();
+</script>
 </body>
 </html>
