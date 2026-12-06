@@ -7438,32 +7438,71 @@ create policy "Allow public read/write orders" on public.orders
           </div>
         </div>
 
-        <!-- SUPER FLEXIBLE PRIZE CONFIG -->
+        <!-- UNLIMITED 4-COLUMN MODULAR GIVEAWAY RULE ENGINE (COVERS ALL 50+ SCENARIOS) -->
         <div class="rounded-2xl bg-[#FFF5F8] border border-[#F5B8CE] p-4 space-y-3">
-          <div class="text-xs font-black text-[#D83162]">🎁 Pengaturan Kode Hadiah Super Fleksibel (Prefix: ARCHIEE-)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[10.5px] font-bold text-[#6D3B53] mb-1">Mode Hadiah</label>
-              <select id="gwPrizeTypeSel" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-extrabold text-[#4A2036]">
-                <option value="FREE_ANY">Gratis 100% Bebas Pilih Produk</option>
-                <option value="FREE_PRODUCT">Gratis 100% Produk Tertentu</option>
-                <option value="DISCOUNT_RP">Voucher Potongan Nominal (Rp)</option>
-                <option value="DISCOUNT_PCT">Voucher Diskon Persen (%)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10.5px] font-bold text-[#6D3B53] mb-1">Keyword Produk (utk Produk Tertentu)</label>
-              <input id="gwPrizeKeywordInp" type="text" placeholder="Opsional: misal Netflix / Canva" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
-            </div>
-            <div>
-              <label class="block text-[10.5px] font-bold text-[#6D3B53] mb-1">Nominal Rp / Persen (%)</label>
-              <input id="gwPrizeValueInp" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
-            </div>
-            <div>
-              <label class="block text-[10.5px] font-bold text-[#6D3B53] mb-1">Maks. Potongan Rp (0 = Bebas)</label>
-              <input id="gwPrizeMaxCapInp" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-black text-[#D83162]">🎁 Aturan Hadiah Unlimited (4 Kolom Modular • Kode ARCHIEE-)</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-gw-preset="free1d" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">🎁 Free 1 Hari</button>
+              <button type="button" data-gw-preset="free1m" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">🔥 Free 1 Bulan</button>
+              <button type="button" data-gw-preset="rp10k" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">💸 Potong 10rb</button>
+              <button type="button" data-gw-preset="pct20" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">✨ Ekstra +20%</button>
+              <button type="button" data-gw-preset="pct50" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">⚡ +50% (Max 20rb)</button>
+              <button type="button" data-gw-preset="grand" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">👑 Bebas (Max 50rb)</button>
             </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Col 1: Target Produk -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">1. Target Produk (kosong = Semua)</label>
+              <input id="gwPrizeKeywordInp" type="text" placeholder="Semua Produk / misal: Netflix, Spotify" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
+              <select id="gwCatalogQuickAddSel" class="w-full px-2.5 py-1 rounded-lg border border-[#F5B8CE] bg-[#FFF9FB] text-[10.5px] font-bold text-[#7A4961]">
+                <option value="">+ Pilih cepat dari katalog...</option>
+              </select>
+            </div>
+
+            <!-- Col 2: Target Paket / Durasi -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">2. Target Durasi/Paket (kosong = Semua)</label>
+              <input id="gwRuleDurationInp" type="text" placeholder="Semua / misal: 1 Hari, 1 Bulan, Sharing" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-gw-dur="1 Hari" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">1 Hari</button>
+                <button type="button" data-gw-dur="7 Hari" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">7 Hari</button>
+                <button type="button" data-gw-dur="1 Bulan" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">1 Bulan</button>
+                <button type="button" data-gw-dur="Sharing" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">Sharing</button>
+                <button type="button" data-gw-dur="Private" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">Private</button>
+              </div>
+            </div>
+
+            <!-- Col 3: Jenis & Nilai Potongan -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">3. Jenis &amp; Nilai Potongan</label>
+              <select id="gwPrizeTypeSel" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-extrabold text-[#4A2036]">
+                <option value="FREE_ANY">🎁 Gratis 100% (Rp 0)</option>
+                <option value="DISCOUNT_RP">💸 Potongan Nominal (Rp)</option>
+                <option value="DISCOUNT_PCT">✨ Ekstra Diskon Persen (%)</option>
+              </select>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="gwPrizeValueInp" type="number" min="0" value="0" placeholder="Rp / %" title="Nominal Rp atau Persen %" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+                <input id="gwPrizeMaxCapInp" type="number" min="0" value="0" placeholder="Max Rp" title="Maksimal Potongan Rp (0 = Bebas)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+              </div>
+            </div>
+
+            <!-- Col 4: Syarat Tambahan -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">4. Syarat Tambahan (Opsional)</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="gwRuleMinSpendInp" type="number" min="0" value="0" placeholder="Min Rp" title="Minimal Belanja Rp (0 = Bebas)" class="w-full px-2.5 py-2 rounded-xl border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+                <input id="gwRuleValidDaysInp" type="number" min="0" value="0" placeholder="Exp Hari" title="Batas Tukar (Hari, 0 = Bebas)" class="w-full px-2.5 py-2 rounded-xl border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+              </div>
+              <select id="gwRuleStackSel" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[10.5px] font-extrabold text-[#4A2036]">
+                <option value="STACK">➕ Tambahan di atas Wheel (Stack)</option>
+                <option value="REPLACE">🔄 Gantikan Diskon Wheel</option>
+              </select>
+            </div>
+          </div>
+          <div id="gwRuleLivePreviewLine" class="rounded-xl bg-white/90 border border-[#F5C2D7] px-3 py-1.5 text-[10.5px] font-bold text-[#6D3B53]"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -7529,8 +7568,9 @@ create policy "Allow public read/write orders" on public.orders
       <!-- TAB 3: SPIN THE WHEEL -->
       <div id="gwTabWheel" class="hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-7 flex flex-col items-center space-y-3 bg-[#FFF9FB] rounded-3xl border-2 border-[#F5B8CE] p-4">
+          <div class="lg:col-span-7 flex flex-col items-center space-y-3 bg-gradient-to-b from-[#3A162B] via-[#4E1E3A] to-[#2E1122] rounded-3xl border-2 border-[#FFE066]/70 p-5 shadow-xl">
             <div id="gwWheelLockBanner" class="w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center"></div>
+            <div id="gwWheelLiveTicker" class="px-4 py-1.5 rounded-full bg-white/10 border border-[#FFE066]/50 text-[#FFE066] text-xs font-mono font-black tracking-wide min-w-[200px] text-center">🎯 Siap Diputar</div>
             <div class="relative flex items-center justify-center py-2">
               <svg id="gwWheelPointerSvg" width="40" height="44" viewBox="0 0 40 44" class="absolute -top-1 z-20 drop-shadow-md transition-transform duration-75" style="transform-origin: 20px 6px;">
                 <path d="M20 42 L6 12 A14 14 0 1 1 34 12 Z" fill="#D83162" stroke="#4A2036" stroke-width="3"/>
@@ -7705,8 +7745,14 @@ create policy "Allow public read/write orders" on public.orders
       $('gwSubtitleInp').value = "Masukin username X kamu + upload SS bukti syarat, tunggu timer habis & cek pengumumannya!";
       $('gwPrizeTypeSel').value = 'FREE_ANY';
       $('gwPrizeKeywordInp').value = '';
+      if ($('gwRuleDurationInp')) $('gwRuleDurationInp').value = '';
       $('gwPrizeValueInp').value = '0';
       $('gwPrizeMaxCapInp').value = '0';
+      if ($('gwRuleMinSpendInp')) $('gwRuleMinSpendInp').value = '0';
+      if ($('gwRuleValidDaysInp')) $('gwRuleValidDaysInp').value = '0';
+      if ($('gwRuleStackSel')) $('gwRuleStackSel').value = 'STACK';
+      populateGwCatalogDropdown();
+      updateGwRulePreview();
       const defEnd = new Date(Date.now() + 24 * 3600 * 1000);
       $('gwEndsAtInp').value = toLocalInputVal(defEnd.toISOString());
       $('gwWinnerCountInp').value = '1';
@@ -7719,10 +7765,24 @@ create policy "Allow public read/write orders" on public.orders
     $('gwTitleInp').value = c.title || '';
     $('gwPrizeLabelInp').value = c.prize_label || '';
     $('gwSubtitleInp').value = c.subtitle || '';
-    $('gwPrizeTypeSel').value = c.prize_type || 'FREE_ANY';
-    $('gwPrizeKeywordInp').value = c.prize_product_keyword || '';
+    const normType = (c.prize_type === 'FREE_PRODUCT') ? 'FREE_ANY' : (c.prize_type || 'FREE_ANY');
+    $('gwPrizeTypeSel').value = normType;
+    let parsedRule = { products: [], durations: [], minSpend: 0, validDays: 0, stackMode: 'STACK' };
+    const rawKw = String(c.prize_product_keyword || '').trim();
+    if (rawKw.startsWith('{')) {
+      try { parsedRule = Object.assign(parsedRule, JSON.parse(rawKw)); } catch (_) {}
+    } else if (rawKw) {
+      parsedRule.products = [rawKw];
+    }
+    $('gwPrizeKeywordInp').value = Array.isArray(parsedRule.products) ? parsedRule.products.join(', ') : '';
+    if ($('gwRuleDurationInp')) $('gwRuleDurationInp').value = Array.isArray(parsedRule.durations) ? parsedRule.durations.join(', ') : '';
     $('gwPrizeValueInp').value = String(c.prize_value || 0);
     $('gwPrizeMaxCapInp').value = String(c.prize_max_cap || 0);
+    if ($('gwRuleMinSpendInp')) $('gwRuleMinSpendInp').value = String(parsedRule.minSpend || 0);
+    if ($('gwRuleValidDaysInp')) $('gwRuleValidDaysInp').value = String(parsedRule.validDays || 0);
+    if ($('gwRuleStackSel')) $('gwRuleStackSel').value = parsedRule.stackMode === 'REPLACE' ? 'REPLACE' : 'STACK';
+    populateGwCatalogDropdown();
+    updateGwRulePreview();
     $('gwEndsAtInp').value = toLocalInputVal(c.ends_at);
     $('gwWinnerCountInp').value = String(c.winner_count || 1);
     $('gwStatusSel').value = c.status || 'OPEN';
@@ -8085,6 +8145,8 @@ create policy "Allow public read/write orders" on public.orders
       if (curSeg !== lastSegTick) {
         lastSegTick = curSeg;
         playGwTick(560 + (curSeg % 4) * 55);
+        const tickEl = $('gwWheelLiveTicker');
+        if (tickEl && eligible[curSeg]) tickEl.textContent = '✨ ' + eligible[curSeg].twitter_username;
         if (ptrSvg) {
           ptrSvg.style.transform = 'rotate(-16deg)';
           setTimeout(() => { if (ptrSvg) ptrSvg.style.transform = 'rotate(0deg)'; }, 65);
@@ -8096,6 +8158,8 @@ create policy "Allow public read/write orders" on public.orders
       } else {
         playGwFanfare();
         fireGwAdminConfetti();
+        const tickEl2 = $('gwWheelLiveTicker');
+        if (tickEl2 && eligible[winIdx]) tickEl2.textContent = '🏆 PEMENANG: ' + eligible[winIdx].twitter_username;
         finalizeWinner(eligible[winIdx]);
       }
     }
@@ -8122,6 +8186,104 @@ create policy "Allow public read/write orders" on public.orders
       await loadGwData();
     }
   }
+
+  function populateGwCatalogDropdown() {
+    const sel = $('gwCatalogQuickAddSel');
+    if (!sel) return;
+    const cms = (window.ArchieLiveCms && (window.ArchieLiveCms.current || (window.ArchieLiveCms.getCached && window.ArchieLiveCms.getCached()))) || window.ARCHIE_DEFAULT_CMS || {};
+    const cat = Array.isArray(cms.catalog) ? cms.catalog : [];
+    const names = [...new Set(cat.map(a => String(a.name || '').trim()).filter(Boolean))];
+    sel.innerHTML = '<option value="">+ Pilih cepat dari katalog...</option>' +
+      names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  }
+
+  function updateGwRulePreview() {
+    const el = $('gwRuleLivePreviewLine');
+    if (!el) return;
+    const prods = $('gwPrizeKeywordInp').value.trim();
+    const durs = ($('gwRuleDurationInp') ? $('gwRuleDurationInp').value.trim() : '');
+    const pType = $('gwPrizeTypeSel').value;
+    const pVal = Number($('gwPrizeValueInp').value) || 0;
+    const cap = Number($('gwPrizeMaxCapInp').value) || 0;
+    const minS = Number($('gwRuleMinSpendInp') && $('gwRuleMinSpendInp').value) || 0;
+    const vDays = Number($('gwRuleValidDaysInp') && $('gwRuleValidDaysInp').value) || 0;
+    const stMode = ($('gwRuleStackSel') && $('gwRuleStackSel').value) || 'STACK';
+
+    const typeTxt = pType === 'FREE_ANY'
+      ? `GRATIS 100%${cap ? ' (maks Rp ' + cap.toLocaleString('id-ID') + ')' : ''}`
+      : (pType === 'DISCOUNT_RP'
+        ? `Potongan Rp ${pVal.toLocaleString('id-ID')}`
+        : `Diskon ${pVal}%${cap ? ' (maks Rp ' + cap.toLocaleString('id-ID') + ')' : ''}`);
+    const parts = [
+      `📌 Ringkasan Aturan: <b>${typeTxt}</b>`,
+      `Produk: <b>${esc(prods || 'Semua Produk')}</b>`,
+      `Durasi: <b>${esc(durs || 'Semua Durasi')}</b>`,
+      minS ? `Min. Belanja: <b>Rp ${minS.toLocaleString('id-ID')}</b>` : null,
+      vDays ? `Berlaku: <b>${vDays} hari</b>` : null,
+      `Wheel: <b>${stMode === 'REPLACE' ? 'Ganti Wheel' : 'Tambahan (Stack)'}</b>`
+    ].filter(Boolean);
+    el.innerHTML = parts.join(' • ');
+  }
+
+  if ($('gwCatalogQuickAddSel')) {
+    $('gwCatalogQuickAddSel').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val) return;
+      const cur = $('gwPrizeKeywordInp').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!cur.some(x => x.toLowerCase() === val.toLowerCase())) cur.push(val);
+      $('gwPrizeKeywordInp').value = cur.join(', ');
+      e.target.value = '';
+      updateGwRulePreview();
+    });
+  }
+
+  document.querySelectorAll('.gw-dur-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.getAttribute('data-gw-dur');
+      const cur = $('gwRuleDurationInp').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!cur.some(x => x.toLowerCase() === d.toLowerCase())) cur.push(d);
+      $('gwRuleDurationInp').value = cur.join(', ');
+      updateGwRulePreview();
+    });
+  });
+
+  ['gwPrizeKeywordInp','gwRuleDurationInp','gwPrizeTypeSel','gwPrizeValueInp','gwPrizeMaxCapInp','gwRuleMinSpendInp','gwRuleValidDaysInp','gwRuleStackSel'].forEach(id => {
+    if ($(id)) $(id).addEventListener('input', updateGwRulePreview);
+    if ($(id)) $(id).addEventListener('change', updateGwRulePreview);
+  });
+
+  document.querySelectorAll('.gw-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.getAttribute('data-gw-preset');
+      if (p === 'free1d') {
+        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwRuleDurationInp').value = '1 Hari';
+        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '0'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Gratis 1 Hari Produk Pilihan';
+      } else if (p === 'free1m') {
+        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwRuleDurationInp').value = '1 Bulan, Sharing';
+        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '35000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Gratis 1 Bulan Sharing (Maks Rp 35.000)';
+      } else if (p === 'rp10k') {
+        $('gwPrizeTypeSel').value = 'DISCOUNT_RP'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '10000'; $('gwPrizeMaxCapInp').value = '0'; $('gwRuleMinSpendInp').value = '15000';
+        $('gwPrizeLabelInp').value = 'Voucher Potongan Rp 10.000 (Tambahan Wheel)';
+      } else if (p === 'pct20') {
+        $('gwPrizeTypeSel').value = 'DISCOUNT_PCT'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '20'; $('gwPrizeMaxCapInp').value = '20000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Ekstra Diskon +20% OFF (Maks Rp 20.000)';
+      } else if (p === 'pct50') {
+        $('gwPrizeTypeSel').value = 'DISCOUNT_PCT'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '50'; $('gwPrizeMaxCapInp').value = '20000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Flash Giveaway +50% OFF (Maks Rp 20.000)';
+      } else if (p === 'grand') {
+        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '50000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Grand Prize Bebas Pilih App (Maks Rp 50.000)';
+      }
+      $('gwRuleStackSel').value = 'STACK';
+      updateGwRulePreview();
+    });
+  });
 
   // Wire UI Events
   const openBtn = $('openGiveawayModalBtn');
@@ -8203,7 +8365,13 @@ create policy "Allow public read/write orders" on public.orders
       subtitle: $('gwSubtitleInp').value.trim(),
       prize_label: $('gwPrizeLabelInp').value.trim(),
       prize_type: $('gwPrizeTypeSel').value,
-      prize_product_keyword: $('gwPrizeKeywordInp').value.trim(),
+      prize_product_keyword: JSON.stringify({
+        products: $('gwPrizeKeywordInp').value.split(',').map(s => s.trim()).filter(Boolean),
+        durations: ($('gwRuleDurationInp') ? $('gwRuleDurationInp').value : '').split(',').map(s => s.trim()).filter(Boolean),
+        minSpend: Math.max(0, Number($('gwRuleMinSpendInp') && $('gwRuleMinSpendInp').value) || 0),
+        validDays: Math.max(0, Number($('gwRuleValidDaysInp') && $('gwRuleValidDaysInp').value) || 0),
+        stackMode: ($('gwRuleStackSel') && $('gwRuleStackSel').value === 'REPLACE') ? 'REPLACE' : 'STACK'
+      }),
       prize_value: Math.max(0, Number($('gwPrizeValueInp').value) || 0),
       prize_max_cap: Math.max(0, Number($('gwPrizeMaxCapInp').value) || 0),
       ends_at: new Date(endsRaw).toISOString(),
