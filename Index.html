@@ -190,8 +190,11 @@
     button, a, input, select, textarea { touch-action: manipulation; }
     article[data-arc-card] { touch-action: pan-y; }
     body { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
-    /* Placement HP yang lega, rapi, & anti-sempit (Request Desktop Website tetap full Mac UI!) */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Placement HP yang lega, rapi, & anti-tembus (Request Desktop Website tetap full Mac UI!) */
     @media (max-width: 767px) {
+      html, body { overflow-x: hidden !important; max-width: 100vw !important; }
       header > div { padding: 8px 12px !important; gap: 6px !important; }
       header p.text-\[10\.5px\] { display: none !important; }
       header > div > div:last-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
@@ -200,14 +203,22 @@
       #filterTabsContainer { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
       #filterTabsContainer::-webkit-scrollbar { display: none; }
       #filterTabsContainer > * { flex-shrink: 0 !important; white-space: nowrap !important; }
-      main { padding-left: 10px !important; padding-right: 10px !important; padding-top: 10px !important; }
+      main { padding-left: 10px !important; padding-right: 10px !important; padding-top: 10px !important; max-width: 100vw !important; overflow-x: hidden !important; }
+      main section, main article, .sparxie-glass-panel { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+      .sparxie-glass-panel { padding: 12px !important; border-radius: 20px !important; }
       section.grid.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-      #ordersListContainer { width: 100%; }
-      #ordersListContainer article[data-arc-card] { border-radius: 20px !important; width: 100% !important; }
-      #ordersListContainer article[data-arc-card] > div.flex-1 { padding: 12px !important; }
+      #quickOrderChipsContainer { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+      #quickOrderChipsContainer::-webkit-scrollbar { display: none; }
+      #quickOrderChipsContainer > * { flex-shrink: 0 !important; white-space: nowrap !important; }
+      #garansiWebUrlInput { min-width: 0 !important; width: 100% !important; }
+      #ordersListContainer { width: 100%; max-width: 100%; }
+      #ordersListContainer article[data-arc-card] { border-radius: 20px !important; width: 100% !important; max-width: 100% !important; overflow: hidden !important; }
+      #ordersListContainer article[data-arc-card] * { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+      #ordersListContainer article[data-arc-card] > div.flex-1 { padding: 11px !important; }
       #ordersListContainer article[data-arc-card] .grid.grid-cols-1.sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-      #ordersListContainer article[data-arc-card] button[data-action="arc-slide-set"] { min-width: 78px !important; padding: 6px 8px !important; font-size: 10px !important; }
+      #ordersListContainer article[data-arc-card] button[data-action="arc-slide-set"] { min-width: 72px !important; padding: 6px 8px !important; font-size: 10px !important; white-space: nowrap !important; }
       #ordersListContainer article[data-arc-card] input, #ordersListContainer article[data-arc-card] textarea { font-size: 13px !important; }
+      #wsPanel_love blockquote, #wsPanel_love div, #wsPanel_pantau div, #wsPanel_ekonomi div { overflow-wrap: anywhere; word-break: break-word; }
     }
   </style>
 </head>
@@ -275,7 +286,7 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-sm sm:text-base font-black text-[#4A2036] tracking-tight">ARCHIE'PELAGO STUDIO ADMIN</h1>
+            <h1 id="adminHeaderTitleEl" class="text-sm sm:text-base font-black text-[#4A2036] tracking-tight">ARCHIE'PELAGO STUDIO ADMIN</h1>
             <span id="connBadgeText" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-extrabold">
               ● Live Sync Aktif
             </span>
@@ -283,7 +294,7 @@
               Real-time
             </span>
           </div>
-          <p class="text-[10.5px] font-semibold text-[#7A4961]">
+          <p id="adminHeaderSubtitleEl" class="text-[10.5px] font-semibold text-[#7A4961]">
             Auto-Crop QRIS Lucu • Stempel Garansi Live • Quick Search No. Pesanan
           </p>
         </div>
@@ -291,6 +302,12 @@
 
       <div class="flex flex-wrap items-center gap-1.5">
         
+        <button id="openGiveawayModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FFE0EC] to-[#FFF3C4] hover:from-[#FFD0E2] hover:to-[#FFE699] border border-[#D83162] text-[#4A2036] text-[11px] font-black transition cursor-pointer shadow-xs">
+          🎁 Giveaway
+        </button>
+          <button id="openSerbuXModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black shadow-xs transition cursor-pointer inline-flex items-center gap-1">
+            <span>⚡</span><span>Serbu X</span>
+          </button>
         <button id="openRedirectGuideModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#E8F5FE] hover:bg-[#D0ECFD] border border-[#90CDF4] text-[#1D9BF0] text-[11px] font-black transition cursor-pointer">
           🔗 Link Order
         </button>
@@ -365,11 +382,11 @@
         </div>
       </div>
 
-      <!-- Row 2: Quick Order Chips (ARC-0001, ARC-0002...) -->
-      <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
-        <span class="text-[10px] font-black uppercase tracking-wider text-[#9A637B] shrink-0">📦 Antrian Aktif:</span>
-        <div id="quickOrderChipsContainer" class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[10.5px] font-semibold text-[#B07B91]">Memuat pesanan...</span>
+      <!-- Row 2: Quick Order Chips (Compact 1-Baris Swipeable + Toggle Sembunyikan di HP) -->
+      <div class="flex items-center gap-1.5 py-0.5 min-w-0">
+        <button id="toggleQuickQueueStripBtn" type="button" onclick="(function(b){var c=document.getElementById('quickOrderChipsContainer');if(!c)return;var h=c.classList.toggle('hidden');b.textContent=h?'📦 Antrian ▸':'📦 Antrian ▾';})(this)" class="px-2 py-0.5 rounded-lg bg-[#FFF0F6] border border-[#F5B8CE] text-[10px] font-black uppercase tracking-wider text-[#9A637B] shrink-0 cursor-pointer">📦 Antrian ▾</button>
+        <div id="quickOrderChipsContainer" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5">
+          <span class="text-[10.5px] font-semibold text-[#B07B91] shrink-0">Memuat pesanan...</span>
         </div>
       </div>
 
@@ -506,6 +523,9 @@
         </button>
         <button type="button" data-filter="ACTION" class="adm-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#7A4961] border border-[#F5B8CE] hover:bg-[#FFE0EC] transition cursor-pointer">
           🔥 Perlu Tindakan (<span id="badgeCountAction">0</span>)
+        </button>
+        <button type="button" data-filter="STOCK" class="adm-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#7A4961] border border-[#F5B8CE] hover:bg-[#FFE0EC] transition cursor-pointer">
+          🔍 Cek Stok (<span id="badgeCountStock">0</span>)
         </button>
         <button type="button" data-filter="SECRET" class="adm-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#7A4961] border border-[#F5B8CE] hover:bg-[#FFE0EC] transition cursor-pointer">
           👀 Secret Menu (<span id="badgeCountSecret">0</span>)
@@ -833,7 +853,24 @@ create policy "Allow public read/write orders" on public.orders
       return text ? JSON.parse(text) : null;
     }
 
-    async function sendTelegramNotification(_messageHtml) { /* Handled server-side by Supabase Edge Function */ }
+    async function sendTelegramNotification(messageHtml) {
+      if (!messageHtml || !String(messageHtml).trim()) return;
+      try {
+        const url = window.ARCHIE_SUPABASE_URL || (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
+        const key = window.ARCHIE_SUPABASE_ANON_KEY || (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
+        if (!url || !key) return;
+        await fetch(url + '/functions/v1/telegram-alerts', {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': key,
+            'Authorization': 'Bearer ' + key
+          },
+          body: JSON.stringify({ mode: 'frontend_ping', html: String(messageHtml) })
+        });
+      } catch (e) {}
+    }
 
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -1280,7 +1317,7 @@ create policy "Allow public read/write orders" on public.orders
         `• 🔴 *Notifikasi Habis Otomatis:* Kalau masa berlangganan telah selesai, tampilan durasi di web akan otomatis berubah menjadi _"Durasi sudah habis;("_.\n` +
         `• 🏷️ *Stempel Status Garansi:* Kakak bisa lihat status klaim garansi Kakak langsung dari halaman web yang sama. Berikut Mimin berikan link untuk website khusus Kakak, langsung dipencet saja yaa~ \n\n` +
         `> \`${linkWebGaransi}\`\n\n` +
-        `Kalau ada satu hal aja yang kurang jelas, jangan sungkan buat tanya mimin ya Kak! Mimin bakal dengan senang hati bantu jelasin. Terima kasih banyak sekali lagi, sehat dan sukses selalu buat Kak *${cleanCustomerName}*!  ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧ 🌸✨`
+        `Kalau ada satu hal aja yang kurang jelas, jangan sungkan buat tanya mimin ya Kak! Mimin bakal dengan senang hati bantu jelasin. Terima kasih banyak sekali lagi, sehat dan sukses selalu buat Kak *${cleanCustomerName}*!  ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧`
       );
     }
 
@@ -1971,12 +2008,19 @@ create policy "Allow public read/write orders" on public.orders
       document.getElementById('statPaidRevenue').textContent = formatRp(paidRev);
       document.getElementById('statPaidCountSub').textContent = `${paidList.length} lunas • Hemat ${formatRp(paidSaved)}`;
 
+      const stockWaitCount = allOrders.filter(o =>
+        o.status === 'CHECKING_STOCK' || o.status === 'STOCK_READY'
+      ).length;
       const actionCount = allOrders.filter(o =>
+        o.status === 'CHECKING_STOCK' ||
+        o.status === 'STOCK_READY' ||
         o.status === 'WAITING_SECRET_PRICE' ||
         o.status === 'SECRET_PRICE_SENT' ||
         o.status === 'WAITING_QRIS' ||
         o.status === 'QRIS_SENT'
       ).length;
+      const badgeStock = document.getElementById('badgeCountStock');
+      if (badgeStock) badgeStock.textContent = stockWaitCount;
 
       const badgeAll = document.getElementById('badgeCountAll');
       if (badgeAll) badgeAll.textContent = allOrders.length;
@@ -2003,10 +2047,18 @@ create policy "Allow public read/write orders" on public.orders
       let filtered = allOrders;
       if (currentFilter === 'ACTION') {
         filtered = allOrders.filter(o =>
+          o.status === 'CHECKING_STOCK' ||
+          o.status === 'STOCK_READY' ||
           o.status === 'WAITING_SECRET_PRICE' ||
           o.status === 'SECRET_PRICE_SENT' ||
           o.status === 'WAITING_QRIS' ||
           o.status === 'QRIS_SENT'
+        );
+      } else if (currentFilter === 'STOCK') {
+        filtered = allOrders.filter(o =>
+          o.status === 'CHECKING_STOCK' ||
+          o.status === 'STOCK_READY' ||
+          o.status === 'OUT_OF_STOCK'
         );
       } else if (currentFilter === 'SECRET') {
         filtered = allOrders.filter(o =>
@@ -2142,6 +2194,12 @@ create policy "Allow public read/write orders" on public.orders
               <span class="timer-val">${remSec <= 0 ? 'Habis' : formatMMSS(remSec)}</span>
             </span>
           `;
+        } else if (status === 'CHECKING_STOCK') {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-black animate-pulse shadow-sm">🔍 CEK STOK</span>`;
+        } else if (status === 'STOCK_READY') {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✅ STOK READY (SPIN)</span>`;
+        } else if (status === 'OUT_OF_STOCK') {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-black">🚫 STOK HABIS</span>`;
         } else if (status === 'PAID') {
           statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✅ LUNAS</span>`;
         } else {
@@ -2202,7 +2260,13 @@ create policy "Allow public read/write orders" on public.orders
           `;
         }
 
-        // Action Panel 2: WAITING_QRIS or QRIS_SENT (Focused Pure QR Square Auto-Crop!)
+        // Action Panel 1.5: ACC STOK DULU (CHECKING_STOCK / STOCK_READY / OUT_OF_STOCK)
+        let stockActionHtml = '';
+        if (typeof window.ArchieAdminBuildStockPanel === 'function') {
+          stockActionHtml = window.ArchieAdminBuildStockPanel(order, orderCode);
+        }
+
+                // Action Panel 2: WAITING_QRIS or QRIS_SENT (Focused Pure QR Square Auto-Crop!)
         let qrisActionHtml = '';
         if (status === 'WAITING_QRIS' || status === 'QRIS_SENT') {
           const previewSrc = draft.qrisImageUrl || order.qris_image_url || '';
@@ -2438,9 +2502,13 @@ create policy "Allow public read/write orders" on public.orders
         const cmsLive = (window.ArchieLiveCms && window.ArchieLiveCms.getCached) ? window.ArchieLiveCms.getCached() : (window.ARCHIE_DEFAULT_CMS || {});
         const admUi = (cmsLive && cmsLive.adminUi) ? cmsLive.adminUi : ((window.ARCHIE_DEFAULT_CMS && window.ARCHIE_DEFAULT_CMS.adminUi) || {});
         const fhDir = Array.isArray(admUi.fhDirectory) ? admUi.fhDirectory : [];
+        window.__arcFhMode = window.__arcFhMode || {};
+        window.__arcFhKendala = window.__arcFhKendala || {};
         const selFhIdx = Number(window.__arcSelectedFh[order.id] || 0);
         const activeFh = fhDir[selFhIdx] || { name: 'FH Supplier', contact: '', specialty: 'Semua App' };
-        const fhOrderText = buildFhOrderConvertedText(order, activeFh, custInputVal, wibMeta, admUi.fhOrderTemplate);
+        const curFhMode = window.__arcFhMode[order.id] === 'claim' ? 'claim' : 'order';
+        const activeFhTpl = curFhMode === 'claim' ? admUi.fhClaimTemplate : admUi.fhOrderTemplate;
+        const fhOrderText = buildFhOrderConvertedText(order, activeFh, custInputVal, wibMeta, activeFhTpl, { mode: curFhMode, kendala: window.__arcFhKendala[order.id] || '' });
 
         const cwList = (Array.isArray(admUi.copywritingTemplates) && admUi.copywritingTemplates.length > 0)
           ? admUi.copywritingTemplates
@@ -2635,9 +2703,10 @@ create policy "Allow public read/write orders" on public.orders
               <div data-arc-slide-panel="${order.id}:0" class="${curSlide === 0 ? '' : 'hidden'} space-y-2.5">
                 ${custInputBoxHtml}
                 ${secretActionHtml}
+                ${stockActionHtml}
                 ${qrisActionHtml}
                 ${feedbackHtml}
-                ${(!secretActionHtml && !qrisActionHtml && !feedbackHtml) ? `
+                ${(!secretActionHtml && !qrisActionHtml && !stockActionHtml && !feedbackHtml) ? `
                   <div class="rounded-xl p-2.5 ${pTheme.panelBg} border text-[11px] font-bold text-[#6D3B53] flex flex-wrap items-center justify-between gap-2">
                     <span>✅ Pembayaran lunas (${formatRp(order.final_price)} • Diskon ${order.discount_pct || 0}%)</span>
                     <button type="button" data-action="copy-nominal" data-nominal="${order.final_price}" class="px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#D83162] text-[10px] font-black cursor-pointer">📋 Copy Nominal</button>
@@ -2647,8 +2716,21 @@ create policy "Allow public read/write orders" on public.orders
               <!-- SLIDE 2: TEXT CONVERTER KE FH (2 KOLOM + JAM WIB REALTIME) -->
               <div data-arc-slide-panel="${order.id}:1" class="${curSlide === 1 ? '' : 'hidden'} rounded-2xl ${pTheme.panelBg} border p-3 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="text-[11px] font-black text-[#4A2036]">🤝 Text Converter Order ke FH</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[9.5px] font-black tabular-nums">🕒 ${wibMeta.timeStr} • ${wibMeta.greeting}</span>
+                  <span class="text-[11px] font-black text-[#4A2036]">🤝 Text Converter ke FH</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="select-fh-mode" data-id="${order.id}" data-mode="order" class="px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ${curFhMode === 'order' ? 'bg-[#4A2036] text-[#FFE066] border-[#4A2036]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]'}">📦 Order Baru (1A)</button>
+                    <button type="button" data-action="select-fh-mode" data-id="${order.id}" data-mode="claim" class="px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ${curFhMode === 'claim' ? 'bg-[#D83162] text-white border-[#D83162]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]'}">🛠️ Klaim Garansi FH (1B)</button>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[9.5px] font-black tabular-nums">🕒 ${wibMeta.timeStr} • ${wibMeta.greeting}</span>
+                  </div>
+                </div>
+                <div data-fh-kendala-wrap="${order.id}" class="${curFhMode === 'claim' ? '' : 'hidden'} rounded-xl bg-[#FFF0F6] border border-[#F5B8CE] p-2 space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-[9.5px] font-black uppercase tracking-wider text-[#9B2358]">🛠️ Isi Kendala untuk Laporan Garansi FH:</span>
+                    <div class="flex flex-wrap gap-1">
+                      ${['Kena Limit', 'Logout Sendiri', 'Tidak Bisa Login', 'Premium Hilang'].map(kChip => `<button type="button" data-action="fh-kendala-chip" data-id="${order.id}" data-chip="${kChip}" class="px-1.5 py-0.5 rounded-md bg-white hover:bg-[#FFE0EC] border border-[#F5B8CE] text-[9px] font-extrabold text-[#9B2358] cursor-pointer">+ ${kChip}</button>`).join('')}
+                    </div>
+                  </div>
+                  <input type="text" data-fh-kendala-input="${order.id}" value="${String((window.__arcFhKendala && window.__arcFhKendala[order.id]) || '').replace(/"/g, '&quot;')}" placeholder="Tulis kendala customer (kosong = [Kendala])..." class="w-full px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[10.5px] font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                   <div class="md:col-span-5 space-y-1.5">
@@ -2959,6 +3041,7 @@ create policy "Allow public read/write orders" on public.orders
         .replace(/\{password\}|\{password_email_customer\}/gi, accPass)
         .replace(/\{phone\}|\{nomor_customer\}/gi, parsed.phone || '-')
         .replace(/\{fh_note\}|\{catatan_fh\}/gi, fhNoteVal || '-')
+        .replace(/\{kendala\}/gi, (opts.kendala && String(opts.kendala).trim()) ? String(opts.kendala).trim() : '[Kendala]')
         .replace(/\{extra_account_info\}\n?/gi, extraAccBlock ? (extraAccBlock + '\n') : '')
         .replace(/\{warranty_url\}|\{link_garansi\}/gi, wUrl)
         .replace(/\{pin\}|\{access_pin\}/gi, pin)
@@ -2973,7 +3056,7 @@ create policy "Allow public read/write orders" on public.orders
       return out.replace(/\n{4,}/g, '\n\n\n').trim();
     }
 
-    function buildFhOrderConvertedText(order, fhObj, custInputVal, wibMeta, tplStr) {
+    function buildFhOrderConvertedText(order, fhObj, custInputVal, wibMeta, tplStr, opts) {
       const code = formatOrderCode(order.id, order);
       const wInfo = parseWarrantyAndDurationFromOrder(order);
       const parsed = parseStructuredCustData(custInputVal);
@@ -3018,6 +3101,10 @@ create policy "Allow public read/write orders" on public.orders
       if (fhNoteStr) condLines.push('```Catatan``` : *' + fhNoteStr + '*');
       const condBlock = condLines.length ? condLines.join('\n') : '';
 
+      const isClaimMode = Boolean(opts && opts.mode === 'claim');
+      const kendalaVal = (opts && opts.kendala !== undefined)
+        ? String(opts.kendala || '').trim()
+        : String((window.__arcFhKendala && window.__arcFhKendala[order.id]) || '').trim();
       const defaultTpl =
         "Selamatt {greeting_wib}, Kakk {fh_name}\n" +
         "Aku ada pesanan sebagai berikutt:\n\n" +
@@ -3027,11 +3114,27 @@ create policy "Allow public read/write orders" on public.orders
         "{customer_input}\n" +
         "> ```Kode Tracking``` : *{order_code}*\n\n" +
         "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡";
+      const defaultClaimTpl =
+        "Selamat {greeting_wib}, Kakk {fh_name}\n" +
+        "Aku ada laporan garansii nih:\n" +
+        "```Kendala``` : *{kendala}*\n" +
+        "```Produk/Aplikasi``` : *{product_name}*\n" +
+        "```Tipe Langganan``` : *{subscription_type}*\n" +
+        "```Durasi Langganan``` : *{duration_label}*\n" +
+        "{customer_input}\n" +
+        "> ```Kode Tracking``` : *{order_code}*\n" +
+        "Mohon bantuannya yaa Kakk\n" +
+        "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡";
 
-      let tpl = (fhObj && fhObj.customTemplate && String(fhObj.customTemplate).trim()) ? String(fhObj.customTemplate) : ((tplStr && String(tplStr).trim()) ? String(tplStr) : defaultTpl);
-      // Upgrade otomatis template lama agar hanya Kode Tracking yang pakai quote (>) dan sudah ada Tipe Langganan
-      if (!/tipe\s*langganan|\{subscription_type\}|\{tipe_langganan\}/i.test(tpl) || />\s*(?:```Produk\/Aplikasi```|✦)/i.test(tpl)) {
-        tpl = defaultTpl;
+      let tpl;
+      if (isClaimMode) {
+        tpl = (tplStr && String(tplStr).trim()) ? String(tplStr) : defaultClaimTpl;
+      } else {
+        tpl = (fhObj && fhObj.customTemplate && String(fhObj.customTemplate).trim()) ? String(fhObj.customTemplate) : ((tplStr && String(tplStr).trim()) ? String(tplStr) : defaultTpl);
+        // Upgrade otomatis template lama agar hanya Kode Tracking yang pakai quote (>) dan sudah ada Tipe Langganan
+        if (!/tipe\s*langganan|\{subscription_type\}|\{tipe_langganan\}/i.test(tpl) || />\s*(?:```Produk\/Aplikasi```|✦)/i.test(tpl)) {
+          tpl = defaultTpl;
+        }
       }
       const rawFhName = (fhObj && fhObj.name) ? String(fhObj.name) : '';
       const fhName = rawFhName
@@ -3045,6 +3148,7 @@ create policy "Allow public read/write orders" on public.orders
         fhObj,
         custInputVal,
         condBlock,
+        kendala: kendalaVal || '[Kendala]',
         useDurationForPlan: true
       });
     }
@@ -3277,7 +3381,9 @@ create policy "Allow public read/write orders" on public.orders
           const mCust = rawPlan.match(/CUST_DATA:([^|\]]+)/i);
           const outEl = card.querySelector(`textarea[data-fh-output="${id}"]`);
           if (outEl) {
-            const nextTxt = buildFhOrderConvertedText(order, activeFh, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), admUi.fhOrderTemplate);
+            const curMode = (window.__arcFhMode && window.__arcFhMode[id] === 'claim') ? 'claim' : 'order';
+            const tplUse = curMode === 'claim' ? admUi.fhClaimTemplate : admUi.fhOrderTemplate;
+            const nextTxt = buildFhOrderConvertedText(order, activeFh, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), tplUse, { mode: curMode, kendala: (window.__arcFhKendala && window.__arcFhKendala[id]) || '' });
             outEl.value = nextTxt;
             if (window.__arcTextDrafts) window.__arcTextDrafts['fh:' + id] = nextTxt;
           }
@@ -3297,7 +3403,9 @@ create policy "Allow public read/write orders" on public.orders
           const cmsLive = (window.ArchieLiveCms && (window.ArchieLiveCms.current || (window.ArchieLiveCms.getCached && window.ArchieLiveCms.getCached()))) || {};
           const rawPlan = String(order.plan_label || '');
           const mCust = rawPlan.match(/CUST_DATA:([^|\]]+)/i);
-          const nextTxt = buildFhOrderConvertedText(order, { name: inp.value.trim() }, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), cmsLive.adminUi && cmsLive.adminUi.fhOrderTemplate);
+          const curMode = (window.__arcFhMode && window.__arcFhMode[id] === 'claim') ? 'claim' : 'order';
+          const tplUse = cmsLive.adminUi ? (curMode === 'claim' ? cmsLive.adminUi.fhClaimTemplate : cmsLive.adminUi.fhOrderTemplate) : '';
+          const nextTxt = buildFhOrderConvertedText(order, { name: inp.value.trim() }, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), tplUse, { mode: curMode, kendala: (window.__arcFhKendala && window.__arcFhKendala[id]) || '' });
           if (outEl) {
             outEl.value = nextTxt;
             outEl.dataset.userDirty = '1';
@@ -3417,13 +3525,65 @@ create policy "Allow public read/write orders" on public.orders
         const selIdx = Number((window.__arcSelectedFh && window.__arcSelectedFh[id]) || 0);
         const activeFh = fhDir[selIdx] || { name: '' };
         const mCust = String(order.plan_label || '').match(/\|CUST_DATA:([^|\]]+)/i);
-        const nextTxt = buildFhOrderConvertedText(order, activeFh, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), admUi.fhOrderTemplate);
+        const curMode = (window.__arcFhMode && window.__arcFhMode[id] === 'claim') ? 'claim' : 'order';
+        const tplUse = curMode === 'claim' ? admUi.fhClaimTemplate : admUi.fhOrderTemplate;
+        const customNameInp = container.querySelector(`input[data-action="custom-fh-name"][data-id="${id}"]`);
+        const fhObjUse = (customNameInp && customNameInp.value.trim()) ? { name: customNameInp.value.trim() } : activeFh;
+        const nextTxt = buildFhOrderConvertedText(order, fhObjUse, mCust ? mCust[1].trim() : '', getAdminRealtimeWibMeta(), tplUse, { mode: curMode, kendala: (window.__arcFhKendala && window.__arcFhKendala[id]) || '' });
         const outEl = container.querySelector(`textarea[data-fh-output="${id}"]`);
         if (outEl) {
           outEl.value = nextTxt;
           window.__arcTextDrafts['fh:' + id] = nextTxt;
         }
       };
+
+      container.querySelectorAll('button[data-action="select-fh-mode"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const mode = btn.getAttribute('data-mode') === 'claim' ? 'claim' : 'order';
+          window.__arcLastInteractAt = Date.now();
+          window.__arcFhMode = window.__arcFhMode || {};
+          window.__arcFhMode[id] = mode;
+          const card = btn.closest('[data-order-card]') || container;
+          card.querySelectorAll(`button[data-action="select-fh-mode"][data-id="${id}"]`).forEach(b => {
+            const bm = b.getAttribute('data-mode');
+            const isAct = bm === mode;
+            if (bm === 'claim') {
+              b.className = 'px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ' + (isAct ? 'bg-[#D83162] text-white border-[#D83162]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]');
+            } else {
+              b.className = 'px-2 py-0.5 rounded-lg border text-[9.5px] font-black transition cursor-pointer ' + (isAct ? 'bg-[#4A2036] text-[#FFE066] border-[#4A2036]' : 'bg-white text-[#4A2036] border-[#EAD0DC] hover:bg-[#FFF0F6]');
+            }
+          });
+          const kw = card.querySelector(`[data-fh-kendala-wrap="${id}"]`);
+          if (kw) kw.classList.toggle('hidden', mode !== 'claim');
+          refreshFhOutputForOrder(id);
+        });
+      });
+
+      container.querySelectorAll('input[data-fh-kendala-input]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const id = inp.getAttribute('data-fh-kendala-input');
+          window.__arcLastInteractAt = Date.now();
+          window.__arcFhKendala = window.__arcFhKendala || {};
+          window.__arcFhKendala[id] = inp.value;
+          refreshFhOutputForOrder(id);
+        });
+      });
+
+      container.querySelectorAll('button[data-action="fh-kendala-chip"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const chip = btn.getAttribute('data-chip') || '';
+          window.__arcLastInteractAt = Date.now();
+          window.__arcFhKendala = window.__arcFhKendala || {};
+          const cur = String(window.__arcFhKendala[id] || '').trim();
+          const next = cur ? (cur.toLowerCase().includes(chip.toLowerCase()) ? cur : (cur + ', ' + chip)) : chip;
+          window.__arcFhKendala[id] = next;
+          const inp = container.querySelector(`input[data-fh-kendala-input="${id}"]`);
+          if (inp) inp.value = next;
+          refreshFhOutputForOrder(id);
+        });
+      });
 
       container.querySelectorAll('input[data-fh-note-input]').forEach(inp => {
         inp.addEventListener('input', () => {
@@ -4288,6 +4448,16 @@ create policy "Allow public read/write orders" on public.orders
         }
         if (client && typeof client.rpc === 'function') {
           client.rpc('sync_loyalty_on_order_status', { p_order_id: String(orderId), p_action: 'PAID', p_max_stamps: 7 }).then(() => {}, () => {});
+          const ordObj = allOrders.find(o => String(o.id) === String(orderId));
+          const rawPl = String((ordObj && ordObj.plan_label) || '');
+          const mPelStamp = rawPl.match(/\|PELIPUR_STAMP:(\d+)/i);
+          const loyCode = (ordObj && ordObj.loyalty_code) || (rawPl.match(/\|LOY_CODE:([^|\]]+)/i) || [])[1] || '';
+          if (mPelStamp && loyCode) {
+            const extraStamps = Math.max(1, Number(mPelStamp[1]) || 1);
+            client.rpc('adjust_loyalty_stamps_admin', { p_loyalty_code: String(loyCode).trim(), p_delta: extraStamps, p_max_stamps: 7 }).then(() => {
+              showAdminToast(`🎟️ Bonus +${extraStamps} Stempel Loyalty (Voucher Pelipur Lara) otomatis dikreditkan ke ${loyCode}!`);
+            }, () => {});
+          }
         }
       } catch (e) {}
 
@@ -5263,7 +5433,7 @@ create policy "Allow public read/write orders" on public.orders
       saveBtnText: "📸 Simpan Gambar Struk (Ke Galeri HP)"
     },
     adminUi: {
-      templateSchemaVersion: 2,
+      templateSchemaVersion: 3,
       fhDirectory: [],
       fhOrderTemplate:
         "Selamatt {greeting_wib}, Kakk {fh_name}\n" +
@@ -5273,6 +5443,17 @@ create policy "Allow public read/write orders" on public.orders
         "```Durasi Langganan``` : *{duration_label}*\n" +
         "{customer_input}\n" +
         "> ```Kode Tracking``` : *{order_code}*\n\n" +
+        "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡",
+      fhClaimTemplate:
+        "Selamat {greeting_wib}, Kakk {fh_name}\n" +
+        "Aku ada laporan garansii nih:\n" +
+        "```Kendala``` : *{kendala}*\n" +
+        "```Produk/Aplikasi``` : *{product_name}*\n" +
+        "```Tipe Langganan``` : *{subscription_type}*\n" +
+        "```Durasi Langganan``` : *{duration_label}*\n" +
+        "{customer_input}\n" +
+        "> ```Kode Tracking``` : *{order_code}*\n" +
+        "Mohon bantuannya yaa Kakk\n" +
         "Terima kasih sebelumnyaa Kak {fh_name}! ( ˶˘ ³˘)♡",
       quickChatPendingTpl:
         "Halo kak {customer_name}! Rincian pesanan {order_code} — {product_name} ({plan_label}) setelah diskon spin {discount_pct} jadi total {total_price} yaa~ Kode QRIS dinamisnya sudah Mimin kirim di web, silakan di-scan sebelum 5 menit habis!",
@@ -5289,13 +5470,13 @@ create policy "Allow public read/write orders" on public.orders
           id: "cw_handover",
           icon: "📦",
           label: "Kirim Akun",
-          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Akun {product_name} ({plan_label}) untuk pesanan {order_code} sudah siap dipakai yaa!\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Jangan lupa kirim SS bukti login awal maksimal 1x12 jam biar garansinya aktif yaa! ♡"
+          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Akun {product_name} ({plan_label}) untuk pesanan {order_code} sudah siap dipakai yaa!\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Jangan lupa kirim SS bukti login awal maksimal 1x12 jam biar garansinya aktif yaa! ♡\nBerikut Mimin berikan copy-paste terpisah untuk gmail dan password-nya yaa Kak ♡"
         },
         {
           id: "cw_ss_login",
           icon: "📸",
           label: "Ingetin SS Awal",
-          template: "Halo selamatt {greeting_wib} Kak {customer_name}, Mimin izin ingetin sebentar yaa buat kirim screenshot bukti login awal {product_name} ({order_code}) biar stempel garansi Kakak langsung aktif di Portal Garansi! ( ˙꒳​˙ )"
+          template: "Halo selamatt {greeting_wib} Kak {customer_name}, Mimin izin ingetin sebentar yaa buat kirim screenshot bukti login awal {product_name} ({order_code}) biar stempel garansi Kakak langsung aktif di Portal Garansi!\n( ˙꒳​˙ )"
         },
         {
           id: "cw_h1",
@@ -5307,19 +5488,37 @@ create policy "Allow public read/write orders" on public.orders
           id: "cw_renew",
           icon: "🔄",
           label: "Convert Renewal Account",
-          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Gimanaa pemakaian {product_name} selama inii? Jangan lupa hari ini jadwal renewal yaa Kakk~ Berikut aku berikan informasi terkait login kembalinya:\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Selamat menikmati kembali langganannya yaaw Kakk! Bilamana ada kendala, langsung chat aku ajaa ~(˘▽˘~)"
+          template: "Halo selamatt {greeting_wib} Kak {customer_name}! Gimanaa pemakaian {product_name} selama inii? Jangan lupa hari ini jadwal renewal yaa Kakk~ Berikut aku berikan informasi terkait login kembalinya:\n> Gmail: `{email}`\n> Password: `{password}`\n{extra_account_info}Habis ini aku kirimkan copy-paste terpisah juga yaa\nSelamat menikmati kembali langganannya yaaw Kakk! Bilamana ada kendala, langsung chat aku ajaa ~(˘▽˘~)"
         },
         {
           id: "cw_claim",
           icon: "🛡️",
           label: "Proses Garansi",
-          template: "Halo {greeting_wib} Kak {customer_name}, laporan kendala {product_name} ({order_code}) sudah Mimin terima yaa. Lagi Mimin cek & proses klaim garansinya sesuai SLA 1x24 jam. Mohon ditunggu update dari Mimin Archie! ♡( ◡‿◡ )"
+          template: "Halo {greeting_wib} Kak {customer_name}, laporan kendala {product_name} ({order_code}) sudah Mimin terima yaa. Lagi Mimin cek & proses klaim garansinya sesuai SLA 1x24 jam. Mohon ditunggu update dari Mimin Archie!\n♡( ◡‿◡ )"
         },
         {
           id: "cw_delay",
           icon: "🙏",
           label: "Maaf Delay",
-          template: "Halo {greeting_wib} Kak {customer_name}, mohon maaf banget yaa pesanan {order_code} ({product_name}) agak sedikit menunggu karena antrean lagi ramai. Mimin lagi kebut prosesnya, begitu beres langsung Mimin kirim ke Kakak! ✨"
+          template: "Halo {greeting_wib} Kak {customer_name}, mohon maaf banget yaa pesanan {order_code} ({product_name}) agak sedikit menunggu karena antrean lagi ramai. Mimin lagi kebut prosesnya, begitu beres langsung Mimin kirim ke Kakak!"
+        },
+        {
+          id: "cw_garansi_aktif",
+          icon: "✅",
+          label: "Garansi Aktif",
+          template: "Mantap, SS login udah masuk! Garansi *{order_code}* resmi *AKTIF* sampai *{exp_date}* ya kak~ Selamat menikmati! ⸜(｡˃ ᵕ ˂ )⸝♡"
+        },
+        {
+          id: "cw_claim_done",
+          icon: "🎉",
+          label: "Klaim Beres",
+          template: "Kabar baik kak {customer_name}! Klaim garansi *{order_code}* udah beres ya 🎉\nAkun penggantinya Mimin kirim di bubble bawah (jangan lupa SS login ulang & cek update tiketnya di {warranty_url}).\nMaaf atas ketidaknyamanannya kemarin ya kak~ ⸜(｡˃ ᵕ ˂ )⸝♡"
+        },
+        {
+          id: "cw_void",
+          icon: "🚫",
+          label: "Info Garansi VOID",
+          template: "Halo kak {customer_name}, setelah Mimin cek untuk *{order_code}*, terdeteksi pelanggaran aturan garansi (*[alasan: ubah password / ganti PIN / melebihi batas device]*).\nSesuai T.O.S yang disetujui saat checkout, dengan berat hati status garansi otomatis berubah menjadi *VOID* (hangus) ya kak. Terima kasih atas pengertiannya."
         }
       ],
       waHandoverTemplate:
@@ -5352,7 +5551,7 @@ create policy "Allow public read/write orders" on public.orders
         "Mimin mohon untuk setiap informasi yang mimin kirimkan dibaca dengan seksama yaa~ Apabila ada keluhan atau keinginan kakak yang sudah di luar kemampuan/keharusan mimin, sayangnya mimin tidak dapat membantu.. Dan mimin memohon untuk bersabar ya.. karena ada beberapa momen dimana mimin tidak bisa langsung muncul untuk membantu Kakak. _Estimasi maksimal adalah 1 jam di waktu kerja untuk mimin membalas pesan Kakak._ Apabila mimin belum membalas, Kakak dipersilahkan untuk misscall mimin dalam *batasan yang wajar* yaa~ Mimin akan selalu bertanggung jawab akan hal-hal yang *di bawah kewajiban mimin!*\n" +
         "(=^ ^=)\n\n" +
         "Kalau ada satu hal aja yang kurang jelas, jangan sungkan buat tanya mimin ya Kak! Mimin bakal dengan senang hati bantu jelasin. Terima kasih banyak sekali lagi, sehat dan sukses selalu buat Kak *{customer_name}*!\n" +
-        "ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧ 🌸✨"
+        "ദ്ദി(˵ •̀ ᴗ - ˵ ) ✧"
     }
   };
 
@@ -5370,9 +5569,10 @@ create policy "Allow public read/write orders" on public.orders
         }
       }
     });
-    if (out && out.adminUi && base && base.adminUi && Number((over && over.adminUi && over.adminUi.templateSchemaVersion) || 0) < 2) {
-      out.adminUi.templateSchemaVersion = 2;
+    if (out && out.adminUi && base && base.adminUi && Number((over && over.adminUi && over.adminUi.templateSchemaVersion) || 0) < 3) {
+      out.adminUi.templateSchemaVersion = 3;
       out.adminUi.fhOrderTemplate = base.adminUi.fhOrderTemplate;
+      out.adminUi.fhClaimTemplate = base.adminUi.fhClaimTemplate;
       out.adminUi.copywritingTemplates = JSON.parse(JSON.stringify(base.adminUi.copywritingTemplates || []));
       out.adminUi.waHandoverTemplate = base.adminUi.waHandoverTemplate;
       out.adminUi.quickChatPendingTpl = base.adminUi.quickChatPendingTpl;
@@ -5425,13 +5625,24 @@ create policy "Allow public read/write orders" on public.orders
   // Auto-sync live CMS dari Web Editor ke Web Admin saat dibuka & tiap 30 detik
   window.ArchieLiveCms.current = window.ArchieLiveCms.getCached();
   window.__lastAdminCmsUpdatedAt = null;
+  function applyAdminUiFromCms(cfg) {
+    var aui = (cfg && cfg.adminUi) ? cfg.adminUi : {};
+    var h1 = document.getElementById('adminHeaderTitleEl');
+    if (h1 && aui.adminHeaderTitle) h1.textContent = aui.adminHeaderTitle;
+    var sub = document.getElementById('adminHeaderSubtitleEl');
+    if (sub && aui.adminHeaderSubtitle) sub.textContent = aui.adminHeaderSubtitle;
+  }
+  window.applyAdminUiFromCms = applyAdminUiFromCms;
   function syncAdminLiveCms() {
+    applyAdminUiFromCms(window.ArchieLiveCms.current);
     window.ArchieLiveCms.fetchLive(window.ARCHIE_SUPABASE_URL, window.ARCHIE_SUPABASE_ANON_KEY).then(function(cfg) {
+      applyAdminUiFromCms(cfg);
       var nextUpd = (cfg && cfg.updatedAt) ? String(cfg.updatedAt) : '';
       if (nextUpd && nextUpd !== window.__lastAdminCmsUpdatedAt) {
         window.__lastAdminCmsUpdatedAt = nextUpd;
         var busy = (typeof isAdminTypingInInput === 'function' && isAdminTypingInInput()) || (typeof hasActiveEditsInOrdersContainer === 'function' && hasActiveEditsInOrdersContainer());
         if (typeof renderOrdersList === 'function' && !busy) renderOrdersList(true);
+        if (typeof window.__refreshActiveAdminTab === 'function' && !busy) window.__refreshActiveAdminTab();
       }
     });
   }
@@ -5709,12 +5920,14 @@ create policy "Allow public read/write orders" on public.orders
           `;
         }).join('');
 
+    const cmsPantau = (window.ArchieLiveCms && window.ArchieLiveCms.current && window.ArchieLiveCms.current.adminUi) ? window.ArchieLiveCms.current.adminUi : {};
+    const pantauHeading = cmsPantau.pantauTitle || 'Pantau & Atur Setiap ARC Langsung dari Sini';
     el.innerHTML = `
       <div class="sparxie-glass-panel rounded-[28px] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black uppercase tracking-wider">🐰 SPARXIE WARRANTY RADAR</span>
-            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">Pantau &amp; Atur Setiap ARC Langsung dari Sini</h2>
+            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">${esc(pantauHeading)}</h2>
             <p class="text-xs font-semibold text-[#7A4961]">Lihat sisa waktu, ubah stempel garansi, atau perpanjang durasi dalam 1 klik tanpa buka Web Garansi.</p>
           </div>
           <input id="pantauSearchInp" type="text" value="${esc(pantauQuery)}" placeholder="🔎 Cari ARC, nama, app..." class="px-3.5 py-2 rounded-2xl border-2 border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036] w-full sm:w-64" />
@@ -6120,7 +6333,33 @@ create policy "Allow public read/write orders" on public.orders
     `;
   }
 
-  // ===== TAB 5: WALL OF LOVE (AFTER PAYMENT vs AFTER SERVICE + HH:mm:ss, ZERO "VERIFIED") =====
+  // ===== TAB 5: WALL OF LOVE (RAPIH + PRIVACY NAMA + BADGE KIRIMAN KEBERAPA PER ARC) =====
+  let lovePrivacyName = false;
+  function maskCustomerName(rawName) {
+    const clean = String(rawName || 'Customer Archie')
+      .replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '')
+      .replace(/👑/g, '').trim() || 'Customer';
+    return clean.split(/\s+/).map(w => {
+      if (w.length <= 1) return w + '**';
+      if (w.length === 2) return w[0] + '*';
+      return w[0] + '*'.repeat(Math.min(4, w.length - 1));
+    }).join(' ');
+  }
+  function formatCleanPurchaseDetail(o) {
+    const rawProd = String(o.product_name || 'App Premium')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\|(?:LOY|LOY_STAMP|LOY_PRIZE|LOY_LPCT|LOY_LAMT|WA|MSG|REF|CUST|GMAIL|PASS|PHONE|DEV|PIN):[^|]*/gi, '')
+      .replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '')
+      .replace(/👑/g, '').trim();
+    const rawPlan = String(o.plan_label || '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\|(?:LOY|LOY_STAMP|LOY_PRIZE|LOY_LPCT|LOY_LAMT|WA|MSG|REF|CUST|GMAIL|PASS|PHONE|DEV|PIN):[^|]*/gi, '')
+      .replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '')
+      .replace(/👑/g, '').trim();
+    if (!rawPlan || rawProd.toLowerCase().includes(rawPlan.toLowerCase())) return rawProd;
+    return rawProd + ' • ' + rawPlan;
+  }
+
   function renderLovePanel() {
     const el = document.getElementById('wsPanel_love');
     if (!el) return;
@@ -6130,24 +6369,51 @@ create policy "Allow public read/write orders" on public.orders
     orders.forEach(o => {
       const raw = String(o.feedback || o.feedback_text || '').trim();
       if (!raw || raw.startsWith('[SURPRISE]:')) return;
-      const mGar = raw.match(/^\[GARANSI_TESTI\|([^\]]+)\]\s*(.*)$/s);
-      const mCust = raw.match(/^\[CUST_TESTI\|([^\]]+)\]\s*(.*)$/s);
-      let cat = 'AFTER_PAYMENT';
-      let tsIso = o.updated_at || o.created_at;
-      let cleanMsg = raw;
-      if (mGar) {
-        cat = 'AFTER_SERVICE';
-        tsIso = mGar[1];
-        cleanMsg = mGar[2].trim();
-      } else if (mCust) {
-        cat = 'AFTER_PAYMENT';
-        tsIso = mCust[1];
-        cleanMsg = mCust[2].trim();
-      } else if (Number(o.rating) > 0) {
-        cat = 'AFTER_SERVICE';
-      }
-      if (cleanMsg) items.push({ o, cat, tsIso, cleanMsg });
+      const code = (typeof formatOrderCode === 'function') ? formatOrderCode(o.id, o) : (o.order_code || o.id);
+      const chunks = raw.split(/\s*\|\|\|\s*/).map(s => s.trim()).filter(Boolean);
+      chunks.forEach((chunk, chunkIdx) => {
+        const mGar = chunk.match(/^\[GARANSI_TESTI\|([^\]|]+)(?:\|R:(\d))?\]\s*(.*)$/s);
+        const mCust = chunk.match(/^\[CUST_TESTI\|([^\]|]+)(?:\|R:(\d))?\]\s*(.*)$/s);
+        let cat = 'AFTER_PAYMENT';
+        let tsIso = o.updated_at || o.created_at;
+        let cleanMsg = chunk;
+        let itemRating = Number(o.rating) || 5;
+        if (mGar) {
+          cat = 'AFTER_SERVICE';
+          tsIso = mGar[1];
+          if (mGar[2]) itemRating = Number(mGar[2]);
+          cleanMsg = mGar[3].trim();
+        } else if (mCust) {
+          cat = 'AFTER_PAYMENT';
+          tsIso = mCust[1];
+          if (mCust[2]) itemRating = Number(mCust[2]);
+          cleanMsg = mCust[3].trim();
+        } else if (Number(o.rating) > 0) {
+          cat = 'AFTER_SERVICE';
+        }
+        if (cleanMsg) {
+          items.push({ o, code, cat, tsIso, cleanMsg, rating: itemRating, _chunkIdx: chunkIdx });
+        }
+      });
     });
+
+    // Hitung urutan kiriman keberapa untuk ARC yang sama (kronologis)
+    const byArc = {};
+    items.forEach(it => {
+      if (!byArc[it.code]) byArc[it.code] = [];
+      byArc[it.code].push(it);
+    });
+    Object.keys(byArc).forEach(codeKey => {
+      const arr = byArc[codeKey];
+      arr.sort((a, b) => (new Date(a.tsIso || 0).getTime() - new Date(b.tsIso || 0).getTime()) || (a._chunkIdx - b._chunkIdx));
+      arr.forEach((it, idx) => {
+        it.arcSeq = idx + 1;
+        it.arcTotal = arr.length;
+      });
+    });
+
+    // Tampilkan terbaru di atas
+    items.sort((a, b) => (new Date(b.tsIso || 0).getTime() - new Date(a.tsIso || 0).getTime()) || (b.arcSeq - a.arcSeq));
 
     const filtered = items.filter(it => loveCategory === 'ALL' || it.cat === loveCategory);
     const cntPay = items.filter(it => it.cat === 'AFTER_PAYMENT').length;
@@ -6162,28 +6428,42 @@ create policy "Allow public read/write orders" on public.orders
       : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           ${filtered.map(it => {
             const o = it.o;
-            const stars = '⭐'.repeat(Math.max(1, Math.min(5, Number(o.rating) || 5)));
-            const code = (typeof formatOrderCode === 'function') ? formatOrderCode(o.id, o) : (o.order_code || o.id);
+            const stars = '⭐'.repeat(Math.max(1, Math.min(5, Number(it.rating) || 5)));
+            const rawName = String(o.initials || 'Customer Archie').replace(/\(\s*(?:👑\s*)?(?:donatur|donasi)[^)]*\)/gi, '').replace(/👑/g, '').trim() || 'Customer Archie';
+            const dispName = lovePrivacyName ? maskCustomerName(rawName) : rawName;
+            const purchaseDetail = formatCleanPurchaseDetail(o);
             const catPill = it.cat === 'AFTER_SERVICE'
               ? '<span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black">🎟️ After Service</span>'
               : '<span class="px-2.5 py-0.5 rounded-full bg-[#E8F5FE] text-[#0369A1] text-[10px] font-black">💳 After Payment</span>';
+            const seqPill = it.arcTotal > 1
+              ? `<span class="px-2 py-0.5 rounded-full bg-[#FFF3D6] border border-[#F5D693] text-[#9A5B13] text-[9.5px] font-black">🔁 Kiriman ke-${it.arcSeq} (${esc(it.code)})</span>`
+              : '';
             return `
-              <div class="rounded-[26px] bg-gradient-to-br from-white via-[#FFF9FB] to-[#FFEAF2] border-2 border-[#F5B8CE] p-4 shadow-md space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-full bg-[#FFE0EC] flex items-center justify-center text-sm">🐰</span>
-                    <div>
-                      <div class="text-xs font-black text-[#4A2036]">${esc(o.initials || 'Customer Archie')}</div>
-                      <div class="text-[10px] font-bold text-[#9A637B]">${esc(o.product_name || 'App Premium')} • ${esc(code)}</div>
+              <div class="rounded-[24px] bg-gradient-to-br from-white via-[#FFF9FB] to-[#FFEAF2] border-2 border-[#F5B8CE] p-3.5 sm:p-4 shadow-md space-y-2.5 min-w-0">
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="w-8 h-8 rounded-full bg-[#FFE0EC] flex items-center justify-center text-sm shrink-0">🐰</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-black text-[#4A2036] truncate">${esc(dispName)}</div>
+                      <div class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/90 border border-[#F5C6D8] text-[10px] font-extrabold text-[#9B2358] max-w-full">
+                        <span class="shrink-0">🛍️</span>
+                        <span class="truncate">${esc(purchaseDetail)}</span>
+                      </div>
                     </div>
                   </div>
-                  <span class="text-xs">${stars}</span>
+                  <div class="flex flex-col items-end gap-1 shrink-0">
+                    <span class="text-[11px] leading-none">${stars}</span>
+                    <span class="text-[9.5px] font-mono font-black text-[#8E5670] bg-white/80 px-1.5 py-0.5 rounded-md border border-[#F5C6D8]">${esc(it.code)}</span>
+                  </div>
                 </div>
-                <blockquote class="text-xs sm:text-sm font-bold text-[#4A2036] bg-white/85 rounded-2xl p-3 border border-[#FCD2E3] leading-relaxed">
+                <blockquote class="text-xs sm:text-sm font-bold text-[#4A2036] bg-white/90 rounded-2xl p-3 border border-[#FCD2E3] leading-relaxed break-words">
                   “${esc(it.cleanMsg)}”
                 </blockquote>
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  ${catPill}
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${catPill}
+                    ${seqPill}
+                  </div>
                   <span class="text-[10px] font-extrabold tabular-nums text-[#7A4961]">🕒 ${formatFullWib(it.tsIso)}</span>
                 </div>
               </div>
@@ -6191,16 +6471,25 @@ create policy "Allow public read/write orders" on public.orders
           }).join('')}
         </div>`;
 
+    const cmsLove = (window.ArchieLiveCms && window.ArchieLiveCms.current && window.ArchieLiveCms.current.adminUi) ? window.ArchieLiveCms.current.adminUi : {};
+    const loveHeading = cmsLove.wallOfLoveTitle || "Wall of Love — Archie'pelago";
+    const loveSub = cmsLove.wallOfLoveSubtitle || '';
     el.innerHTML = `
-      <div class="sparxie-glass-panel rounded-[28px] p-5 space-y-4">
+      <div class="sparxie-glass-panel rounded-[28px] p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <span class="px-2.5 py-0.5 rounded-full bg-[#FFE0EC] text-[#D83162] text-[10px] font-black uppercase tracking-wider">💌 TESTIMONI CUSTOMER</span>
-            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">Wall of Love — Archie'pelago (${filtered.length})</h2>
+            <h2 class="text-base sm:text-lg font-black text-[#4A2036] mt-1">${esc(loveHeading)} (${filtered.length})</h2>
+            ${loveSub ? `<p class="text-xs font-semibold text-[#7A4961] mt-0.5">${esc(loveSub)}</p>` : ''}
           </div>
-          <button id="toggleCleanShotBtn" type="button" class="px-3.5 py-2 rounded-2xl ${cleanShot ? 'bg-[#4A2036] text-[#FFE066]' : 'sweet-btn'} text-xs font-black cursor-pointer">
-            ${cleanShot ? '🔙 Keluar Mode Clean SS' : '📸 Mode Clean Shot (SS)'}
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="toggleLovePrivacyBtn" type="button" class="px-3 py-2 rounded-2xl ${lovePrivacyName ? 'bg-[#D83162] text-white' : 'bg-white border border-[#F5B8CE] text-[#6D3B53]'} text-xs font-black cursor-pointer transition">
+              ${lovePrivacyName ? '🙈 Privacy Nama: ON' : '👁️ Privacy Nama'}
+            </button>
+            <button id="toggleCleanShotBtn" type="button" class="px-3 py-2 rounded-2xl ${cleanShot ? 'bg-[#4A2036] text-[#FFE066]' : 'sweet-btn'} text-xs font-black cursor-pointer">
+              ${cleanShot ? '🔙 Keluar Mode Clean SS' : '📸 Mode Clean Shot (SS)'}
+            </button>
+          </div>
         </div>
 
         <div class="hide-on-clean-shot flex flex-wrap gap-1.5">
@@ -6217,6 +6506,13 @@ create policy "Allow public read/write orders" on public.orders
       loveCategory = b.getAttribute('data-lovecat');
       renderLovePanel();
     }));
+    const privBtn = document.getElementById('toggleLovePrivacyBtn');
+    if (privBtn) {
+      privBtn.addEventListener('click', () => {
+        lovePrivacyName = !lovePrivacyName;
+        renderLovePanel();
+      });
+    }
     const csBtn = document.getElementById('toggleCleanShotBtn');
     if (csBtn) {
       csBtn.addEventListener('click', () => {
@@ -7130,5 +7426,1492 @@ create policy "Allow public read/write orders" on public.orders
 })();
 </script>
 
+
+<!-- ========================================================================= -->
+<!-- ARCHIE'PELAGO — INTEGRATED GIVEAWAY MANAGER (ARCHIEE- + SPIN WHEEL)       -->
+<!-- ========================================================================= -->
+<div id="gwAdminModal" class="fixed inset-0 z-[90] hidden bg-[#4A2036]/60 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+  <div class="max-w-5xl mx-auto bg-white rounded-[30px] border-2 border-[#F5B8CE] shadow-2xl overflow-hidden my-2">
+    <!-- Modal Header -->
+    <div class="bg-gradient-to-r from-[#FFF0F6] via-[#FFF9EE] to-[#FFF0F6] border-b border-[#F5B8CE] px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-base sm:text-lg font-black text-[#4A2036]">🎁 Archie'pelago Giveaway Manager</h2>
+          <span id="gwAdminLiveCount" class="px-2.5 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[10px] font-black">0 Peserta</span>
+        </div>
+        <p class="text-[11px] font-semibold text-[#7A4961]">Atur syarat &amp; hadiah super fleksibel, cek SS peserta, lalu Spin The Wheel setelah timer habis untuk generate kode <b class="text-[#D83162]">ARCHIEE-</b>.</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="gwAdminCopyLinkBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF0F6] border border-[#F5B8CE] text-[#9B2358] text-[11px] font-black cursor-pointer">🔗 Copy Link /giveaway</button>
+        <button id="gwAdminRefreshBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF0F6] border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black cursor-pointer">🔄 Sync</button>
+        <button id="gwAdminCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#4A2036] text-[#FFE066] text-[11px] font-black cursor-pointer">✕ Tutup</button>
+      </div>
+    </div>
+
+    <!-- Campaign Selector + Subtabs -->
+    <div class="px-5 py-3 bg-[#FFF9FB] border-b border-[#F5B8CE] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="gwCampaignSelect" class="px-3 py-1.5 rounded-xl border border-[#F5B8CE] bg-white text-xs font-extrabold text-[#4A2036] max-w-[260px]"></select>
+        <button id="gwNewCampaignBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer">➕ Event Baru</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" data-gw-tab="setup" class="gw-subtab px-3 py-1.5 rounded-xl bg-[#4A2036] text-[#FFE066] text-[11px] font-black cursor-pointer">⚙️ Atur Event</button>
+        <button type="button" data-gw-tab="entries" class="gw-subtab px-3 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black cursor-pointer">👥 Peserta &amp; Cek SS</button>
+        <button type="button" data-gw-tab="wheel" class="gw-subtab px-3 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black cursor-pointer">🎡 Spin Pemenang</button>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="p-5 space-y-4">
+      <div id="gwAdminNotice" class="hidden rounded-2xl px-4 py-2.5 text-xs font-bold"></div>
+
+      <!-- TAB 1: SETUP EVENT -->
+      <div id="gwTabSetup" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Judul Giveaway</label>
+            <input id="gwTitleInp" type="text" placeholder="Giveaway Netflix &amp; Spotify Archie'pelago" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Label Hadiah (Tampil di Web Peserta)</label>
+            <input id="gwPrizeLabelInp" type="text" placeholder="1x App Premium Gratis / Voucher Rp 25.000" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Deskripsi Singkat</label>
+            <input id="gwSubtitleInp" type="text" placeholder="Ikuti syarat di bawah, upload SS bukti, tunggu timer habis &amp; cek siapa pemenangnya!" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
+          </div>
+        </div>
+
+        <!-- UNLIMITED 4-COLUMN MODULAR GIVEAWAY RULE ENGINE (COVERS ALL 50+ SCENARIOS) -->
+        <div class="rounded-2xl bg-[#FFF5F8] border border-[#F5B8CE] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-black text-[#D83162]">🎁 Aturan Hadiah Unlimited (4 Kolom Modular • Kode ARCHIEE-)</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-gw-preset="free1d" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">🎁 Free 1 Hari</button>
+              <button type="button" data-gw-preset="free1m" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">🔥 Free 1 Bulan</button>
+              <button type="button" data-gw-preset="rp10k" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">💸 Potong 10rb</button>
+              <button type="button" data-gw-preset="pct20" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">✨ Ekstra +20%</button>
+              <button type="button" data-gw-preset="pct50" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">⚡ +50% (Max 20rb)</button>
+              <button type="button" data-gw-preset="grand" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">👑 Bebas (Max 50rb)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Col 1: Target Produk -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">1. Target Produk (kosong = Semua)</label>
+              <input id="gwPrizeKeywordInp" type="text" placeholder="Semua Produk / misal: Netflix, Spotify" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
+              <select id="gwCatalogQuickAddSel" class="w-full px-2.5 py-1 rounded-lg border border-[#F5B8CE] bg-[#FFF9FB] text-[10.5px] font-bold text-[#7A4961]">
+                <option value="">+ Pilih cepat dari katalog...</option>
+              </select>
+            </div>
+
+            <!-- Col 2: Target Paket / Durasi -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">2. Target Durasi/Paket (kosong = Semua)</label>
+              <input id="gwRuleDurationInp" type="text" placeholder="Semua / misal: 1 Hari, 1 Bulan, Sharing" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-gw-dur="1 Hari" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">1 Hari</button>
+                <button type="button" data-gw-dur="7 Hari" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">7 Hari</button>
+                <button type="button" data-gw-dur="1 Bulan" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">1 Bulan</button>
+                <button type="button" data-gw-dur="Sharing" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">Sharing</button>
+                <button type="button" data-gw-dur="Private" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">Private</button>
+              </div>
+            </div>
+
+            <!-- Col 3: Jenis & Nilai Potongan -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">3. Jenis &amp; Nilai Potongan</label>
+              <select id="gwPrizeTypeSel" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-extrabold text-[#4A2036]">
+                <option value="FREE_ANY">🎁 Gratis 100% (Rp 0)</option>
+                <option value="DISCOUNT_RP">💸 Potongan Nominal (Rp)</option>
+                <option value="DISCOUNT_PCT">✨ Ekstra Diskon Persen (%)</option>
+              </select>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="gwPrizeValueInp" type="number" min="0" value="0" placeholder="Rp / %" title="Nominal Rp atau Persen %" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+                <input id="gwPrizeMaxCapInp" type="number" min="0" value="0" placeholder="Max Rp" title="Maksimal Potongan Rp (0 = Bebas)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+              </div>
+            </div>
+
+            <!-- Col 4: Syarat Tambahan -->
+            <div class="space-y-1">
+              <label class="block text-[10.5px] font-bold text-[#6D3B53]">4. Syarat Tambahan (Opsional)</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="gwRuleMinSpendInp" type="number" min="0" value="0" placeholder="Min Rp" title="Minimal Belanja Rp (0 = Bebas)" class="w-full px-2.5 py-2 rounded-xl border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+                <input id="gwRuleValidDaysInp" type="number" min="0" value="0" placeholder="Exp Hari" title="Batas Tukar (Hari, 0 = Bebas)" class="w-full px-2.5 py-2 rounded-xl border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
+              </div>
+              <select id="gwRuleStackSel" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[10.5px] font-extrabold text-[#4A2036]">
+                <option value="STACK">➕ Tambahan di atas Wheel (Stack)</option>
+                <option value="REPLACE">🔄 Gantikan Diskon Wheel</option>
+              </select>
+            </div>
+          </div>
+          <div id="gwRuleLivePreviewLine" class="rounded-xl bg-white/90 border border-[#F5C2D7] px-3 py-1.5 text-[10.5px] font-bold text-[#6D3B53]"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Batas Waktu Timer Berakhir</label>
+            <input id="gwEndsAtInp" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Jumlah Pemenang (Bisa &gt; 1)</label>
+            <input id="gwWinnerCountInp" type="number" min="1" max="50" value="1" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Status Event</label>
+            <select id="gwStatusSel" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-extrabold text-[#4A2036]">
+              <option value="OPEN">🟢 OPEN (Pendaftaran Dibuka)</option>
+              <option value="CLOSED">⏳ CLOSED (Tutup &amp; Siap Spin)</option>
+              <option value="ANNOUNCED">🎉 ANNOUNCED (Pemenang Tayang)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Syarat Giveaway (1 baris = 1 syarat)</label>
+            <textarea id="gwRulesInp" rows="4" placeholder="Follow akun X @archietestie&#10;Like &amp; Retweet postingan giveaway&#10;Reply done + tag 1 teman" class="w-full px-3.5 py-2.5 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]"></textarea>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-black text-[#4A2036] mb-1">Link Web Customer (untuk tombol Tukar Kode)</label>
+              <input id="gwCustomerUrlInp" type="text" placeholder="/customer atau URL lengkap Web Customer" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
+            </div>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFF5F8] border border-[#F5B8CE] text-xs font-extrabold text-[#4A2036] cursor-pointer">
+              <input id="gwIsActiveChk" type="checkbox" checked class="accent-[#D83162] w-4 h-4" /> Jadikan Event Aktif di Halaman /giveaway
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-[#F5B8CE]">
+          <button id="gwDeleteCampaignBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-black cursor-pointer">🗑️ Hapus Event Ini</button>
+          <button id="gwSaveCampaignBtn" type="button" class="px-5 py-2.5 rounded-xl sweet-btn text-xs font-black cursor-pointer">💾 Simpan Pengaturan Giveaway</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: ENTRIES & SS VERIFICATION -->
+      <div id="gwTabEntries" class="hidden space-y-3">
+        <div id="gwStatsBar" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-gw-filter="ALL" class="gw-efilter px-2.5 py-1 rounded-lg bg-[#4A2036] text-[#FFE066] text-[10.5px] font-black cursor-pointer">Semua</button>
+            <button type="button" data-gw-filter="PENDING" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">⏳ Pending</button>
+            <button type="button" data-gw-filter="APPROVED" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">✅ Valid</button>
+            <button type="button" data-gw-filter="REJECTED" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">❌ Gugur</button>
+            <button type="button" data-gw-filter="WINNER" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">🏆 Pemenang</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="gwApproveAllPendingBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[10.5px] font-black cursor-pointer">✅ Validkan Semua Pending</button>
+            <input id="gwSearchEntryInp" type="text" placeholder="Cari @username..." class="px-3 py-1 rounded-lg border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036] w-40" />
+          </div>
+        </div>
+        <div id="gwEntriesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[52vh] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- TAB 3: SPIN THE WHEEL -->
+      <div id="gwTabWheel" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 flex flex-col items-center space-y-3 bg-gradient-to-b from-[#3A162B] via-[#4E1E3A] to-[#2E1122] rounded-3xl border-2 border-[#FFE066]/70 p-5 shadow-xl">
+            <div id="gwWheelLockBanner" class="w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center"></div>
+            <div id="gwWheelLiveTicker" class="px-4 py-1.5 rounded-full bg-white/10 border border-[#FFE066]/50 text-[#FFE066] text-xs font-mono font-black tracking-wide min-w-[200px] text-center">🎯 Siap Diputar</div>
+            <div class="relative flex items-center justify-center py-2">
+              <svg id="gwWheelPointerSvg" width="40" height="44" viewBox="0 0 40 44" class="absolute -top-1 z-20 drop-shadow-md transition-transform duration-75" style="transform-origin: 20px 6px;">
+                <path d="M20 42 L6 12 A14 14 0 1 1 34 12 Z" fill="#D83162" stroke="#4A2036" stroke-width="3"/>
+                <circle cx="20" cy="14" r="5" fill="#FFE066" stroke="#4A2036" stroke-width="2"/>
+              </svg>
+              <canvas id="gwWheelCanvas" width="360" height="360" style="width:340px;height:340px;" class="max-w-full rounded-full shadow-xl bg-transparent"></canvas>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+              <button id="gwSpinBtn" type="button" class="px-6 py-3 rounded-2xl sweet-btn text-xs sm:text-sm font-black cursor-pointer">🎡 PUTAR RODA PEMENANG</button>
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#F5B8CE] text-[10.5px] font-extrabold text-[#7A4961] cursor-pointer">
+                <input id="gwForceUnlockChk" type="checkbox" class="accent-[#D83162]" /> Override Timer (Tes)
+              </label>
+            </div>
+            <div id="gwLastWinnerBanner" class="hidden w-full rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-3.5 text-center space-y-1"></div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3">
+            <div class="rounded-2xl bg-white border-2 border-[#F5B8CE] p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-[#4A2036]">🏆 Daftar Pemenang Terpilih</h3>
+                <span id="gwWinnerSlotBadge" class="px-2 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[10px] font-black">0 / 1</span>
+              </div>
+              <div id="gwWheelWinnersList" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
+              <div class="pt-2 border-t border-dashed border-[#F5B8CE] space-y-2">
+                <button id="gwAnnounceWinnersBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-xs font-black transition cursor-pointer">📢 Umumkan Pemenang ke Web /giveaway</button>
+                <button id="gwCopyTweetAnnounceBtn" type="button" class="w-full py-2 rounded-xl bg-[#FFF0F6] hover:bg-[#FFE0EC] border border-[#F5B8CE] text-[#9B2358] text-xs font-black transition cursor-pointer">📋 Copy Teks Pengumuman untuk X / Twitter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SS Lightbox -->
+<div id="gwLightbox" class="fixed inset-0 z-[100] hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="relative max-w-2xl w-full flex flex-col items-center gap-2">
+    <img id="gwLightboxImg" src="" alt="Bukti SS" class="max-h-[82vh] rounded-2xl border-2 border-white shadow-2xl object-contain" />
+    <button id="gwLightboxClose" type="button" class="px-4 py-1.5 rounded-full bg-white text-[#4A2036] text-xs font-black cursor-pointer">✕ Tutup Preview</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const $ = (id) => document.getElementById(id);
+  let gwCampaigns = [];
+  let gwActiveCampId = null;
+  let gwEntries = [];
+  let gwFilter = 'ALL';
+  let gwWheelAngle = 0;
+  let gwSpinning = false;
+
+  let gwRealtimeCh = null;
+  function getSb() {
+    if (typeof getSupabaseClient === 'function') {
+      const c = getSupabaseClient();
+      if (c) return c;
+    }
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === 'function' && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined') {
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+    return null;
+  }
+  function ensureGwRealtime() {
+    const sb = getSb();
+    if (!sb || gwRealtimeCh || typeof sb.channel !== 'function') return;
+    try {
+      gwRealtimeCh = sb.channel('archie_gw_live_entries')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'giveaway_entries' }, () => {
+          if (!$('gwAdminModal').classList.contains('hidden')) loadGwData();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function showNotice(msg, isErr) {
+    const el = $('gwAdminNotice');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'rounded-2xl px-4 py-2.5 text-xs font-bold ' + (isErr ? 'bg-rose-50 border border-rose-200 text-rose-700' : 'bg-emerald-50 border border-emerald-200 text-emerald-700');
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 4500);
+  }
+
+  function toLocalInputVal(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function generateRewardCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let suf = '';
+    for (let i = 0; i < 4; i++) suf += chars[Math.floor(Math.random() * chars.length)];
+    return 'ARCHIEE-' + suf;
+  }
+
+  function getSelectedCampaign() {
+    return gwCampaigns.find(c => String(c.id) === String(gwActiveCampId)) || null;
+  }
+
+  async function loadGwData() {
+    const sb = getSb();
+    if (!sb) { showNotice('Supabase client belum siap.', true); return; }
+    const { data: camps, error } = await sb.from('giveaway_campaigns').select('*').order('created_at', { ascending: false });
+    if (error) {
+      showNotice('Tabel giveaway belum ada di Supabase. Jalankan dulu file giveaway_supabase_setup.sql di SQL Editor.', true);
+      return;
+    }
+    gwCampaigns = camps || [];
+    const stillExists = gwCampaigns.some(c => String(c.id) === String(gwActiveCampId));
+    if ((!gwActiveCampId || !stillExists) && gwCampaigns.length) {
+      const act = gwCampaigns.find(c => c.is_active) || gwCampaigns[0];
+      gwActiveCampId = act.id;
+    }
+    renderCampaignSelect();
+    populateCampaignForm(getSelectedCampaign());
+    ensureGwRealtime();
+
+    if (gwActiveCampId) {
+      const { data: ents, error: entsErr } = await sb
+        .from('giveaway_entries')
+        .select('*')
+        .eq('campaign_id', gwActiveCampId)
+        .order('created_at', { ascending: false });
+      if (entsErr) {
+        showNotice('Gagal memuat peserta: ' + (entsErr.message || entsErr), true);
+        gwEntries = [];
+      } else {
+        gwEntries = ents || [];
+      }
+      if (!gwEntries.length && gwCampaigns.length > 1) {
+        const { count: otherCnt } = await sb
+          .from('giveaway_entries')
+          .select('id', { count: 'exact', head: true });
+        if (otherCnt && otherCnt > 0) {
+          showNotice(`Info: Event ini 0 peserta, tapi ada ${otherCnt} peserta di event giveaway lain (cek dropdown event di kiri atas).`, false);
+        }
+      }
+    } else {
+      gwEntries = [];
+    }
+    $('gwAdminLiveCount').textContent = `${gwEntries.length} Peserta`;
+    renderEntriesTab();
+    renderWheelTab();
+  }
+
+  function renderCampaignSelect() {
+    const sel = $('gwCampaignSelect');
+    if (!sel) return;
+    if (!gwCampaigns.length) {
+      sel.innerHTML = '<option value="">(Belum ada event — isi form &amp; Simpan)</option>';
+      return;
+    }
+    sel.innerHTML = gwCampaigns.map(c =>
+      `<option value="${c.id}" ${String(c.id) === String(gwActiveCampId) ? 'selected' : ''}>${c.is_active ? '🟢 ' : ''}${esc(c.title)} (${c.status})</option>`
+    ).join('');
+  }
+
+  function populateCampaignForm(c) {
+    if (!c) {
+      $('gwTitleInp').value = "Giveaway Archie'pelago";
+      $('gwPrizeLabelInp').value = "1x App Premium Gratis";
+      $('gwSubtitleInp').value = "Masukin username X kamu + upload SS bukti syarat, tunggu timer habis & cek pengumumannya!";
+      $('gwPrizeTypeSel').value = 'FREE_ANY';
+      $('gwPrizeKeywordInp').value = '';
+      if ($('gwRuleDurationInp')) $('gwRuleDurationInp').value = '';
+      $('gwPrizeValueInp').value = '0';
+      $('gwPrizeMaxCapInp').value = '0';
+      if ($('gwRuleMinSpendInp')) $('gwRuleMinSpendInp').value = '0';
+      if ($('gwRuleValidDaysInp')) $('gwRuleValidDaysInp').value = '0';
+      if ($('gwRuleStackSel')) $('gwRuleStackSel').value = 'STACK';
+      populateGwCatalogDropdown();
+      updateGwRulePreview();
+      const defEnd = new Date(Date.now() + 24 * 3600 * 1000);
+      $('gwEndsAtInp').value = toLocalInputVal(defEnd.toISOString());
+      $('gwWinnerCountInp').value = '1';
+      $('gwStatusSel').value = 'OPEN';
+      $('gwRulesInp').value = "Follow akun X utama Archie'pelago\nLike & Retweet postingan giveaway\nReply done + tag 1 teman";
+      $('gwCustomerUrlInp').value = '/customer';
+      $('gwIsActiveChk').checked = true;
+      return;
+    }
+    $('gwTitleInp').value = c.title || '';
+    $('gwPrizeLabelInp').value = c.prize_label || '';
+    $('gwSubtitleInp').value = c.subtitle || '';
+    const normType = (c.prize_type === 'FREE_PRODUCT') ? 'FREE_ANY' : (c.prize_type || 'FREE_ANY');
+    $('gwPrizeTypeSel').value = normType;
+    let parsedRule = { products: [], durations: [], minSpend: 0, validDays: 0, stackMode: 'STACK' };
+    const rawKw = String(c.prize_product_keyword || '').trim();
+    if (rawKw.startsWith('{')) {
+      try { parsedRule = Object.assign(parsedRule, JSON.parse(rawKw)); } catch (_) {}
+    } else if (rawKw) {
+      parsedRule.products = [rawKw];
+    }
+    $('gwPrizeKeywordInp').value = Array.isArray(parsedRule.products) ? parsedRule.products.join(', ') : '';
+    if ($('gwRuleDurationInp')) $('gwRuleDurationInp').value = Array.isArray(parsedRule.durations) ? parsedRule.durations.join(', ') : '';
+    $('gwPrizeValueInp').value = String(c.prize_value || 0);
+    $('gwPrizeMaxCapInp').value = String(c.prize_max_cap || 0);
+    if ($('gwRuleMinSpendInp')) $('gwRuleMinSpendInp').value = String(parsedRule.minSpend || 0);
+    if ($('gwRuleValidDaysInp')) $('gwRuleValidDaysInp').value = String(parsedRule.validDays || 0);
+    if ($('gwRuleStackSel')) $('gwRuleStackSel').value = parsedRule.stackMode === 'REPLACE' ? 'REPLACE' : 'STACK';
+    populateGwCatalogDropdown();
+    updateGwRulePreview();
+    $('gwEndsAtInp').value = toLocalInputVal(c.ends_at);
+    $('gwWinnerCountInp').value = String(c.winner_count || 1);
+    $('gwStatusSel').value = c.status || 'OPEN';
+    $('gwRulesInp').value = Array.isArray(c.rules_json) ? c.rules_json.join('\n') : '';
+    $('gwCustomerUrlInp').value = c.customer_web_url || '/customer';
+    $('gwIsActiveChk').checked = Boolean(c.is_active);
+  }
+
+  function renderEntriesTab() {
+    const total = gwEntries.length;
+    const pending = gwEntries.filter(e => e.status === 'PENDING').length;
+    const approved = gwEntries.filter(e => e.status === 'APPROVED').length;
+    const rejected = gwEntries.filter(e => e.status === 'REJECTED').length;
+    const winners = gwEntries.filter(e => e.status === 'WINNER').length;
+
+    $('gwStatsBar').innerHTML = [
+      ['Total Masuk', total, 'bg-[#FFF5F8] text-[#4A2036]'],
+      ['Pending', pending, 'bg-amber-50 text-amber-800'],
+      ['Valid (Siap Spin)', approved, 'bg-emerald-50 text-emerald-700'],
+      ['Gugur', rejected, 'bg-rose-50 text-rose-700'],
+      ['Pemenang', winners, 'bg-[#4A2036] text-[#FFE066]']
+    ].map(([lbl, num, cls]) => `<div class="rounded-2xl border border-[#F5B8CE] px-3 py-2 ${cls}"><div class="text-[10px] font-bold opacity-80">${lbl}</div><div class="text-base font-black">${num}</div></div>`).join('');
+
+    const q = ($('gwSearchEntryInp').value || '').trim().toLowerCase();
+    const filtered = gwEntries.filter(e => {
+      if (gwFilter !== 'ALL' && e.status !== gwFilter) return false;
+      if (q && !String(e.twitter_username || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const grid = $('gwEntriesGrid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="md:col-span-2 text-center py-8 text-xs font-bold text-[#9A637B]">Belum ada peserta di filter ini.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(e => {
+      const imgs = Array.isArray(e.proof_images) ? e.proof_images : [];
+      const badgeMap = {
+        PENDING: 'bg-amber-50 text-amber-800 border-amber-200',
+        APPROVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
+        WINNER: 'bg-[#4A2036] text-[#FFE066] border-[#4A2036]'
+      };
+      return `
+        <div class="rounded-2xl border border-[#F5B8CE] bg-[#FFF9FB] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-[#4A2036]">${esc(e.twitter_username)}</div>
+              <div class="text-[10px] font-bold text-[#9A637B]">PIN: <span class="font-mono text-[#4A2036]">${esc(e.claim_pin)}</span> • ${new Date(e.created_at).toLocaleString('id-ID')}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeMap[e.status] || ''}">${e.status}</span>
+          </div>
+          ${e.reward_code ? `<div class="rounded-xl bg-[#4A2036] text-[#FFE066] px-3 py-1.5 text-[11px] font-mono font-black flex items-center justify-between"><span>🎁 ${esc(e.reward_code)}</span><span class="text-[10px] font-sans">${e.redeemed_at ? '✅ Ditukar (' + esc(e.redeemed_order_id || '-') + ')' : 'Belum ditukar'}</span></div>` : ''}
+          <div class="flex flex-wrap gap-1.5">
+            ${imgs.map((src, idx) => `<img src="${src}" data-gw-zoom="${esc(src)}" alt="SS ${idx+1}" class="w-16 h-16 rounded-xl object-cover border border-[#F5B8CE] cursor-pointer hover:opacity-85" />`).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            ${e.status !== 'WINNER' ? `
+              <button type="button" data-gw-setst="${e.id}:APPROVED" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-black cursor-pointer">✅ Valid</button>
+              <button type="button" data-gw-setst="${e.id}:REJECTED" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10.5px] font-black cursor-pointer">❌ Gugur</button>
+            ` : ''}
+            <button type="button" data-gw-delentry="${e.id}" class="ml-auto px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 text-[10.5px] font-black cursor-pointer">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-gw-zoom]').forEach(img => {
+      img.addEventListener('click', () => {
+        $('gwLightboxImg').src = img.getAttribute('data-gw-zoom');
+        $('gwLightbox').classList.remove('hidden');
+      });
+    });
+    grid.querySelectorAll('[data-gw-setst]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const [eid, st] = btn.getAttribute('data-gw-setst').split(':');
+        const sb = getSb();
+        await sb.from('giveaway_entries').update({ status: st }).eq('id', Number(eid));
+        await loadGwData();
+      });
+    });
+    grid.querySelectorAll('[data-gw-delentry]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const eid = Number(btn.getAttribute('data-gw-delentry'));
+        if (!confirm('Hapus peserta ini dari giveaway?')) return;
+        const sb = getSb();
+        await sb.from('giveaway_entries').delete().eq('id', eid);
+        await loadGwData();
+      });
+    });
+  }
+
+  let gwAudioCtx = null;
+  function playGwTick(freq) {
+    try {
+      if (!gwAudioCtx) gwAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (gwAudioCtx.state === 'suspended') gwAudioCtx.resume();
+      const osc = gwAudioCtx.createOscillator();
+      const gain = gwAudioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq || 640, gwAudioCtx.currentTime);
+      gain.gain.setValueAtTime(0.06, gwAudioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, gwAudioCtx.currentTime + 0.045);
+      osc.connect(gain);
+      gain.connect(gwAudioCtx.destination);
+      osc.start();
+      osc.stop(gwAudioCtx.currentTime + 0.05);
+    } catch (_) {}
+  }
+
+  function playGwFanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => playGwTick(f), idx * 90);
+    });
+  }
+
+  function fireGwAdminConfetti() {
+    const colors = ['#D83162', '#FFE066', '#FF85A1', '#C8A2FF', '#7AD8B5', '#FFB36B'];
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement('div');
+      p.style.cssText = 'position:fixed;top:-10px;z-index:200;pointer-events:none;transition:transform 2.2s cubic-bezier(0.2,0.8,0.3,1),opacity 2.2s ease;';
+      p.style.left = (15 + Math.random() * 70) + 'vw';
+      p.style.width = (7 + Math.random() * 6) + 'px';
+      p.style.height = (7 + Math.random() * 6) + 'px';
+      p.style.borderRadius = Math.random() > 0.4 ? '999px' : '2px';
+      p.style.background = colors[i % colors.length];
+      document.body.appendChild(p);
+      requestAnimationFrame(() => {
+        p.style.transform = `translate3d(${(Math.random()-0.5)*220}px, 105vh, 0) rotate(${(Math.random()-0.5)*720}deg)`;
+        p.style.opacity = '0';
+      });
+      setTimeout(() => p.remove(), 2400);
+    }
+  }
+
+  function drawWheel(eligible, lightPhase) {
+    const canvas = $('gwWheelCanvas');
+    if (!canvas) return;
+    const dpr = Math.max(2, window.devicePixelRatio || 2);
+    const size = 340;
+    if (canvas.width !== size * dpr) {
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const cx = size / 2;
+    const cy = size / 2;
+    const outerR = size / 2 - 4;
+    const wheelR = outerR - 16;
+    ctx.clearRect(0, 0, size, size);
+
+    // Outer metallic berry-gold rim
+    const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+    rimGrad.addColorStop(0, '#5E2442');
+    rimGrad.addColorStop(0.5, '#D83162');
+    rimGrad.addColorStop(1, '#4A2036');
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fillStyle = rimGrad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#FFE066';
+    ctx.stroke();
+
+    // 16 twinkling fairy bulbs on outer rim
+    const bulbCount = 16;
+    const phase = Math.floor(lightPhase || 0);
+    for (let b = 0; b < bulbCount; b++) {
+      const ba = (b / bulbCount) * Math.PI * 2;
+      const bx = cx + Math.cos(ba) * (outerR - 8);
+      const by = cy + Math.sin(ba) * (outerR - 8);
+      const lit = (b + phase) % 2 === 0;
+      ctx.beginPath();
+      ctx.arc(bx, by, lit ? 4 : 3, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? '#FFE066' : '#FFD1E3';
+      ctx.shadowColor = lit ? '#FFE066' : 'transparent';
+      ctx.shadowBlur = lit ? 8 : 0;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    if (!eligible.length) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFF5F8';
+      ctx.fill();
+      ctx.fillStyle = '#8E5670';
+      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Belum ada peserta ✅ Valid', cx, cy);
+      ctx.restore();
+      return;
+    }
+
+    const palette = [
+      ['#FFD6E8', '#FFB8D2'],
+      ['#FFF2B2', '#FFE082'],
+      ['#E8D5FF', '#D2B5FF'],
+      ['#D2F6E7', '#A9EBD1'],
+      ['#FFE2CC', '#FFC8A2'],
+      ['#D6EEFF', '#B3DCFF']
+    ];
+    const slice = (Math.PI * 2) / eligible.length;
+    const fontSize = eligible.length <= 6 ? 13 : (eligible.length <= 12 ? 11.5 : (eligible.length <= 24 ? 9.5 : 8));
+
+    for (let i = 0; i < eligible.length; i++) {
+      const start = gwWheelAngle + i * slice;
+      const end = start + slice;
+      const [c1, c2] = palette[i % palette.length];
+      const grad = ctx.createRadialGradient(cx, cy, 18, cx, cy, wheelR);
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.28, c1);
+      grad.addColorStop(1, c2);
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, wheelR, start, end);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Label
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + slice / 2);
+      ctx.fillStyle = '#4A2036';
+      ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const maxLen = eligible.length <= 10 ? 17 : 13;
+      let label = String(eligible[i].twitter_username || '');
+      if (label.length > maxLen) label = label.slice(0, maxLen - 1) + '…';
+      ctx.shadowColor = 'rgba(255,255,255,0.85)';
+      ctx.shadowBlur = 3;
+      ctx.fillText(label, wheelR - 12, 0);
+      ctx.restore();
+    }
+
+    // Soft glass gloss highlight
+    const gloss = ctx.createLinearGradient(0, cy - wheelR, 0, cy + 20);
+    gloss.addColorStop(0, 'rgba(255,255,255,0.34)');
+    gloss.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, wheelR, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.closePath();
+    ctx.fillStyle = gloss;
+    ctx.fill();
+
+    // Inner ring shadow
+    ctx.beginPath();
+    ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(74,32,54,0.22)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Center glossy emblem hub
+    const hubGrad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 29);
+    hubGrad.addColorStop(0, '#6B2C4E');
+    hubGrad.addColorStop(1, '#3B152A');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+    ctx.fillStyle = hubGrad;
+    ctx.shadowColor = 'rgba(74,32,54,0.35)';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#FFE066';
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFE066';
+    ctx.font = '900 11px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SPIN', cx, cy);
+    ctx.restore();
+  }
+
+  function renderWheelTab() {
+    const camp = getSelectedCampaign();
+    const eligible = gwEntries.filter(e => e.status === 'APPROVED');
+    const winners = gwEntries.filter(e => e.status === 'WINNER');
+    const maxW = camp ? Number(camp.winner_count || 1) : 1;
+
+    $('gwWinnerSlotBadge').textContent = `${winners.length} / ${maxW}`;
+    $('gwWheelWinnersList').innerHTML = winners.length
+      ? winners.map((w, idx) => `
+        <div class="rounded-xl bg-[#FFF5F8] border border-[#F5B8CE] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-black text-[#4A2036]">#${idx + 1} ${esc(w.twitter_username)}</div>
+            <div class="text-[10.5px] font-mono font-black text-[#D83162]">${esc(w.reward_code || '-')} • PIN ${esc(w.claim_pin)}</div>
+          </div>
+          <span class="text-[10px] font-bold ${w.redeemed_at ? 'text-emerald-700' : 'text-[#7A4961]'}">${w.redeemed_at ? '✅ Ditukar' : 'Belum ditukar'}</span>
+        </div>
+      `).join('')
+      : '<div class="text-xs font-bold text-[#9A637B] text-center py-3">Belum ada pemenang yang di-spin.</div>';
+
+    const endsMs = camp ? new Date(camp.ends_at).getTime() : Infinity;
+    const isExpired = Date.now() >= endsMs;
+    const forceUnlock = $('gwForceUnlockChk') && $('gwForceUnlockChk').checked;
+    const canSpin = Boolean(camp) && (isExpired || forceUnlock) && eligible.length > 0 && winners.length < maxW && !gwSpinning;
+
+    const banner = $('gwWheelLockBanner');
+    if (!camp) {
+      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-rose-50 text-rose-700';
+      banner.textContent = 'Buat & simpan event giveaway dulu di tab Atur Event.';
+    } else if (winners.length >= maxW) {
+      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-emerald-50 text-emerald-700';
+      banner.textContent = `🎉 Kuota ${maxW} pemenang sudah terpenuhi! Klik "Umumkan Pemenang" biar kode ARCHIEE- tayang di web.`;
+    } else if (!isExpired && !forceUnlock) {
+      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-amber-50 border border-amber-200 text-amber-800';
+      banner.textContent = '🔒 Roda terkunci sampai timer giveaway berakhir (' + new Date(camp.ends_at).toLocaleString('id-ID') + ').';
+    } else if (!eligible.length) {
+      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-amber-50 text-amber-800';
+      banner.textContent = '⚠️ Belum ada peserta berstatus ✅ Valid. Cek SS & klik Valid di tab Peserta dulu.';
+    } else {
+      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-emerald-50 border border-emerald-200 text-emerald-700';
+      banner.textContent = `✅ Siap Spin! ${eligible.length} peserta Valid masuk roda (sisa ${maxW - winners.length} slot pemenang).`;
+    }
+
+    $('gwSpinBtn').disabled = !canSpin;
+    drawWheel(eligible);
+  }
+
+  function spinForWinner() {
+    const eligible = gwEntries.filter(e => e.status === 'APPROVED');
+    if (!eligible.length || gwSpinning) return;
+    gwSpinning = true;
+    $('gwSpinBtn').disabled = true;
+
+    const winIdx = Math.floor(Math.random() * eligible.length);
+    const slice = (Math.PI * 2) / eligible.length;
+    // Pointer is at top (-PI/2)
+    const targetSliceCenter = winIdx * slice + slice / 2;
+    const desiredFinalAngle = (-Math.PI / 2) - targetSliceCenter;
+    const extraSpins = Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
+    const startAngle = gwWheelAngle;
+    const normStart = ((startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const normTarget = ((desiredFinalAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    let delta = normTarget - normStart;
+    if (delta < 0) delta += Math.PI * 2;
+    const totalDelta = extraSpins + delta;
+
+    const duration = 4600;
+    const t0 = performance.now();
+    let lastSegTick = -1;
+    const ptrSvg = $('gwWheelPointerSvg');
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 4);
+      gwWheelAngle = startAngle + totalDelta * ease;
+      const curSeg = Math.floor(((((-Math.PI / 2) - gwWheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / slice);
+      if (curSeg !== lastSegTick) {
+        lastSegTick = curSeg;
+        playGwTick(560 + (curSeg % 4) * 55);
+        const tickEl = $('gwWheelLiveTicker');
+        if (tickEl && eligible[curSeg]) tickEl.textContent = '✨ ' + eligible[curSeg].twitter_username;
+        if (ptrSvg) {
+          ptrSvg.style.transform = 'rotate(-16deg)';
+          setTimeout(() => { if (ptrSvg) ptrSvg.style.transform = 'rotate(0deg)'; }, 65);
+        }
+      }
+      drawWheel(eligible, (now - t0) / 140);
+      if (p < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        playGwFanfare();
+        fireGwAdminConfetti();
+        const tickEl2 = $('gwWheelLiveTicker');
+        if (tickEl2 && eligible[winIdx]) tickEl2.textContent = '🏆 PEMENANG: ' + eligible[winIdx].twitter_username;
+        finalizeWinner(eligible[winIdx]);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  async function finalizeWinner(winnerEntry) {
+    const sb = getSb();
+    const code = generateRewardCode();
+    try {
+      const { error } = await sb
+        .from('giveaway_entries')
+        .update({ status: 'WINNER', reward_code: code })
+        .eq('id', winnerEntry.id);
+      if (error) throw error;
+      const lb = $('gwLastWinnerBanner');
+      lb.innerHTML = `<div class="text-sm font-black text-emerald-700">🎉 Pemenang Terpilih: ${esc(winnerEntry.twitter_username)}</div><div class="text-xs font-mono font-black text-[#4A2036]">Kode Hadiah: <span class="text-[#D83162]">${code}</span> • PIN: ${esc(winnerEntry.claim_pin)}</div>`;
+      lb.classList.remove('hidden');
+      showNotice(`Pemenang ${winnerEntry.twitter_username} terpilih dengan kode ${code}!`, false);
+    } catch (e) {
+      showNotice('Gagal menyimpan pemenang: ' + (e.message || e), true);
+    } finally {
+      gwSpinning = false;
+      await loadGwData();
+    }
+  }
+
+  function populateGwCatalogDropdown() {
+    const sel = $('gwCatalogQuickAddSel');
+    if (!sel) return;
+    const cms = (window.ArchieLiveCms && (window.ArchieLiveCms.current || (window.ArchieLiveCms.getCached && window.ArchieLiveCms.getCached()))) || window.ARCHIE_DEFAULT_CMS || {};
+    const cat = Array.isArray(cms.catalog) ? cms.catalog : [];
+    const names = [...new Set(cat.map(a => String(a.name || '').trim()).filter(Boolean))];
+    sel.innerHTML = '<option value="">+ Pilih cepat dari katalog...</option>' +
+      names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  }
+
+  function updateGwRulePreview() {
+    const el = $('gwRuleLivePreviewLine');
+    if (!el) return;
+    const prods = $('gwPrizeKeywordInp').value.trim();
+    const durs = ($('gwRuleDurationInp') ? $('gwRuleDurationInp').value.trim() : '');
+    const pType = $('gwPrizeTypeSel').value;
+    const pVal = Number($('gwPrizeValueInp').value) || 0;
+    const cap = Number($('gwPrizeMaxCapInp').value) || 0;
+    const minS = Number($('gwRuleMinSpendInp') && $('gwRuleMinSpendInp').value) || 0;
+    const vDays = Number($('gwRuleValidDaysInp') && $('gwRuleValidDaysInp').value) || 0;
+    const stMode = ($('gwRuleStackSel') && $('gwRuleStackSel').value) || 'STACK';
+
+    const typeTxt = pType === 'FREE_ANY'
+      ? `GRATIS 100%${cap ? ' (maks Rp ' + cap.toLocaleString('id-ID') + ')' : ''}`
+      : (pType === 'DISCOUNT_RP'
+        ? `Potongan Rp ${pVal.toLocaleString('id-ID')}`
+        : `Diskon ${pVal}%${cap ? ' (maks Rp ' + cap.toLocaleString('id-ID') + ')' : ''}`);
+    const parts = [
+      `📌 Ringkasan Aturan: <b>${typeTxt}</b>`,
+      `Produk: <b>${esc(prods || 'Semua Produk')}</b>`,
+      `Durasi: <b>${esc(durs || 'Semua Durasi')}</b>`,
+      minS ? `Min. Belanja: <b>Rp ${minS.toLocaleString('id-ID')}</b>` : null,
+      vDays ? `Berlaku: <b>${vDays} hari</b>` : null,
+      `Wheel: <b>${stMode === 'REPLACE' ? 'Ganti Wheel' : 'Tambahan (Stack)'}</b>`
+    ].filter(Boolean);
+    el.innerHTML = parts.join(' • ');
+  }
+
+  if ($('gwCatalogQuickAddSel')) {
+    $('gwCatalogQuickAddSel').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val) return;
+      const cur = $('gwPrizeKeywordInp').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!cur.some(x => x.toLowerCase() === val.toLowerCase())) cur.push(val);
+      $('gwPrizeKeywordInp').value = cur.join(', ');
+      e.target.value = '';
+      updateGwRulePreview();
+    });
+  }
+
+  document.querySelectorAll('.gw-dur-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.getAttribute('data-gw-dur');
+      const cur = $('gwRuleDurationInp').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!cur.some(x => x.toLowerCase() === d.toLowerCase())) cur.push(d);
+      $('gwRuleDurationInp').value = cur.join(', ');
+      updateGwRulePreview();
+    });
+  });
+
+  ['gwPrizeKeywordInp','gwRuleDurationInp','gwPrizeTypeSel','gwPrizeValueInp','gwPrizeMaxCapInp','gwRuleMinSpendInp','gwRuleValidDaysInp','gwRuleStackSel'].forEach(id => {
+    if ($(id)) $(id).addEventListener('input', updateGwRulePreview);
+    if ($(id)) $(id).addEventListener('change', updateGwRulePreview);
+  });
+
+  document.querySelectorAll('.gw-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.getAttribute('data-gw-preset');
+      if (p === 'free1d') {
+        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwRuleDurationInp').value = '1 Hari';
+        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '0'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Gratis 1 Hari Produk Pilihan';
+      } else if (p === 'free1m') {
+        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwRuleDurationInp').value = '1 Bulan, Sharing';
+        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '35000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Gratis 1 Bulan Sharing (Maks Rp 35.000)';
+      } else if (p === 'rp10k') {
+        $('gwPrizeTypeSel').value = 'DISCOUNT_RP'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '10000'; $('gwPrizeMaxCapInp').value = '0'; $('gwRuleMinSpendInp').value = '15000';
+        $('gwPrizeLabelInp').value = 'Voucher Potongan Rp 10.000 (Tambahan Wheel)';
+      } else if (p === 'pct20') {
+        $('gwPrizeTypeSel').value = 'DISCOUNT_PCT'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '20'; $('gwPrizeMaxCapInp').value = '20000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Ekstra Diskon +20% OFF (Maks Rp 20.000)';
+      } else if (p === 'pct50') {
+        $('gwPrizeTypeSel').value = 'DISCOUNT_PCT'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '50'; $('gwPrizeMaxCapInp').value = '20000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Flash Giveaway +50% OFF (Maks Rp 20.000)';
+      } else if (p === 'grand') {
+        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
+        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '50000'; $('gwRuleMinSpendInp').value = '0';
+        $('gwPrizeLabelInp').value = 'Grand Prize Bebas Pilih App (Maks Rp 50.000)';
+      }
+      $('gwRuleStackSel').value = 'STACK';
+      updateGwRulePreview();
+    });
+  });
+
+  // Wire UI Events
+  const openBtn = $('openGiveawayModalBtn');
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      $('gwAdminModal').classList.remove('hidden');
+      loadGwData();
+    });
+  }
+  $('gwAdminCloseBtn').addEventListener('click', () => $('gwAdminModal').classList.add('hidden'));
+  $('gwAdminRefreshBtn').addEventListener('click', loadGwData);
+  $('gwLightboxClose').addEventListener('click', () => $('gwLightbox').classList.add('hidden'));
+
+  $('gwAdminCopyLinkBtn').addEventListener('click', () => {
+    const url = window.location.origin + '/giveaway';
+    navigator.clipboard && navigator.clipboard.writeText(url);
+    showNotice('Link giveaway disalin: ' + url, false);
+  });
+
+  $('gwCampaignSelect').addEventListener('change', (e) => {
+    gwActiveCampId = e.target.value ? Number(e.target.value) : null;
+    loadGwData();
+  });
+
+  $('gwNewCampaignBtn').addEventListener('click', () => {
+    gwActiveCampId = null;
+    populateCampaignForm(null);
+    showNotice('Mode Event Baru siap diisi — klik Simpan Pengaturan Giveaway untuk menerbitkan.', false);
+  });
+
+  document.querySelectorAll('.gw-subtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-gw-tab');
+      document.querySelectorAll('.gw-subtab').forEach(b => {
+        const act = b.getAttribute('data-gw-tab') === tab;
+        b.className = 'gw-subtab px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer ' + (act ? 'bg-[#4A2036] text-[#FFE066]' : 'bg-white border border-[#F5B8CE] text-[#4A2036]');
+      });
+      $('gwTabSetup').classList.toggle('hidden', tab !== 'setup');
+      $('gwTabEntries').classList.toggle('hidden', tab !== 'entries');
+      $('gwTabWheel').classList.toggle('hidden', tab !== 'wheel');
+      if (tab === 'entries' || tab === 'wheel') loadGwData();
+    });
+  });
+
+  document.querySelectorAll('.gw-efilter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      gwFilter = btn.getAttribute('data-gw-filter');
+      document.querySelectorAll('.gw-efilter').forEach(b => {
+        const act = b.getAttribute('data-gw-filter') === gwFilter;
+        b.className = 'gw-efilter px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer ' + (act ? 'bg-[#4A2036] text-[#FFE066]' : 'bg-white border border-[#F5B8CE] text-[#4A2036]');
+      });
+      renderEntriesTab();
+    });
+  });
+
+  $('gwSearchEntryInp').addEventListener('input', renderEntriesTab);
+  $('gwForceUnlockChk').addEventListener('change', renderWheelTab);
+  $('gwSpinBtn').addEventListener('click', spinForWinner);
+
+  $('gwApproveAllPendingBtn').addEventListener('click', async () => {
+    if (!gwActiveCampId) return;
+    const pendCount = gwEntries.filter(e => e.status === 'PENDING').length;
+    if (!pendCount) { showNotice('Tidak ada peserta Pending.', false); return; }
+    if (!confirm(`Validkan semua ${pendCount} peserta Pending agar masuk Spin The Wheel?`)) return;
+    const sb = getSb();
+    await sb.from('giveaway_entries').update({ status: 'APPROVED' }).eq('campaign_id', gwActiveCampId).eq('status', 'PENDING');
+    showNotice(`${pendCount} peserta berhasil divalidkan!`, false);
+    await loadGwData();
+  });
+
+  $('gwSaveCampaignBtn').addEventListener('click', async () => {
+    const sb = getSb();
+    if (!sb) return;
+    const endsRaw = $('gwEndsAtInp').value;
+    if (!endsRaw) { showNotice('Isi batas waktu timer dulu yaa!', true); return; }
+
+    const payload = {
+      title: $('gwTitleInp').value.trim() || "Giveaway Archie'pelago",
+      subtitle: $('gwSubtitleInp').value.trim(),
+      prize_label: $('gwPrizeLabelInp').value.trim(),
+      prize_type: $('gwPrizeTypeSel').value,
+      prize_product_keyword: JSON.stringify({
+        products: $('gwPrizeKeywordInp').value.split(',').map(s => s.trim()).filter(Boolean),
+        durations: ($('gwRuleDurationInp') ? $('gwRuleDurationInp').value : '').split(',').map(s => s.trim()).filter(Boolean),
+        minSpend: Math.max(0, Number($('gwRuleMinSpendInp') && $('gwRuleMinSpendInp').value) || 0),
+        validDays: Math.max(0, Number($('gwRuleValidDaysInp') && $('gwRuleValidDaysInp').value) || 0),
+        stackMode: ($('gwRuleStackSel') && $('gwRuleStackSel').value === 'REPLACE') ? 'REPLACE' : 'STACK'
+      }),
+      prize_value: Math.max(0, Number($('gwPrizeValueInp').value) || 0),
+      prize_max_cap: Math.max(0, Number($('gwPrizeMaxCapInp').value) || 0),
+      ends_at: new Date(endsRaw).toISOString(),
+      winner_count: Math.max(1, Number($('gwWinnerCountInp').value) || 1),
+      status: $('gwStatusSel').value,
+      rules_json: $('gwRulesInp').value.split('\n').map(s => s.trim()).filter(Boolean),
+      customer_web_url: $('gwCustomerUrlInp').value.trim() || '/customer',
+      is_active: $('gwIsActiveChk').checked
+    };
+
+    try {
+      if (payload.is_active) {
+        await sb.from('giveaway_campaigns').update({ is_active: false }).neq('id', gwActiveCampId || -1);
+      }
+      if (gwActiveCampId) {
+        const { error } = await sb.from('giveaway_campaigns').update(payload).eq('id', gwActiveCampId);
+        if (error) throw error;
+        showNotice('Pengaturan giveaway berhasil diperbarui!', false);
+      } else {
+        const { data, error } = await sb.from('giveaway_campaigns').insert(payload).select().single();
+        if (error) throw error;
+        gwActiveCampId = data.id;
+        showNotice('Event giveaway baru berhasil dibuat & aktif!', false);
+      }
+      await loadGwData();
+    } catch (e) {
+      showNotice('Gagal menyimpan: ' + (e.message || e), true);
+    }
+  });
+
+  $('gwDeleteCampaignBtn').addEventListener('click', async () => {
+    if (!gwActiveCampId) return;
+    if (!confirm('Hapus event giveaway ini beserta seluruh data pesertanya?')) return;
+    if (!confirm('Konfirmasi ke-2: Data yang dihapus tidak bisa dikembalikan. Lanjut hapus?')) return;
+    const sb = getSb();
+    await sb.from('giveaway_campaigns').delete().eq('id', gwActiveCampId);
+    gwActiveCampId = null;
+    showNotice('Event giveaway telah dihapus.', false);
+    await loadGwData();
+  });
+
+  $('gwAnnounceWinnersBtn').addEventListener('click', async () => {
+    if (!gwActiveCampId) return;
+    const winners = gwEntries.filter(e => e.status === 'WINNER');
+    if (!winners.length) { showNotice('Spin minimal 1 pemenang dulu sebelum mengumumkan!', true); return; }
+    if (!confirm(`Umumkan ${winners.length} pemenang sekarang di web /giveaway?`)) return;
+    if (!confirm('Konfirmasi ke-2: Halaman /giveaway akan langsung menampilkan daftar pemenang & tombol buka kode ARCHIEE-. Lanjut?')) return;
+    const sb = getSb();
+    await sb.from('giveaway_campaigns').update({ status: 'ANNOUNCED' }).eq('id', gwActiveCampId);
+    showNotice('🎉 Pemenang resmi tayang di web /giveaway!', false);
+    await loadGwData();
+  });
+
+  $('gwCopyTweetAnnounceBtn').addEventListener('click', () => {
+    const camp = getSelectedCampaign();
+    const winners = gwEntries.filter(e => e.status === 'WINNER');
+    if (!winners.length) { showNotice('Belum ada pemenang untuk dicopy.', true); return; }
+    const txt =
+      `🎉 PENGUMUMAN PEMENANG ${(camp && camp.title ? camp.title : "GIVEAWAY ARCHIE'PELAGO").toUpperCase()}!\n\n` +
+      `Selamat kepada:\n` +
+      winners.map((w, i) => `${i + 1}. ${w.twitter_username}`).join('\n') +
+      `\n\nSilakan buka web giveaway Archie'pelago + masukin PIN tiket kamu buat ambil kode unik ARCHIEE- dan langsung tukar di Web Customer yaa~ 🎁✨`;
+    navigator.clipboard && navigator.clipboard.writeText(txt);
+    showNotice('Teks pengumuman X/Twitter berhasil disalin!', false);
+  });
+})();
+</script>
+
+
+<!-- =====================================================
+     ARCHIE_ADMIN_STOCK_GATE_V1: ACC STOK DULU + PLAN B + STOK HABIS + SEMUA PILIHAN VOUCHER
+     ===================================================== -->
+<div id="adminStockOutModal" class="fixed inset-0 z-[130] hidden items-center justify-center p-3 sm:p-4 bg-[#381427]/55 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-[26px] bg-[#FFF5F8] border-2 border-[#F5C2D7] shadow-2xl overflow-hidden text-[#4A2036]">
+    <div class="px-4 py-3 bg-[#FFE4EE] border-b border-[#F5C2D7] flex items-center justify-between">
+      <div class="text-xs sm:text-sm font-black text-[#4A2036]">🚫 Tandai Stok Habis &amp; Pilih Voucher</div>
+      <button type="button" id="admSoCloseBtn" class="w-7 h-7 rounded-full bg-white border border-[#F5C2D7] text-[#7A4961] text-xs font-black cursor-pointer">✕</button>
+    </div>
+    <div class="p-4 space-y-3 max-h-[82vh] overflow-y-auto">
+      <div class="rounded-2xl bg-white border border-[#F5C2D7] p-3 text-xs space-y-0.5">
+        <div id="admSoOrderTitle" class="font-black text-[#4A2036]">ARC-0000 • Produk</div>
+        <div id="admSoPlanBInfo" class="text-[11px] font-bold text-[#9B2358]">Plan B: Kabari dulu via WA</div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-black text-[#4A2036]">💡 Catatan Alternatif untuk Customer (opsional)</label>
+        <input type="text" id="admSoAltNoteInput" placeholder="Contoh: Adanya 1P2U 1 Bulan / 1P1U 7 Hari"
+               class="w-full px-3 py-2 rounded-xl bg-white border border-[#F5C2D7] text-xs font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-black text-[#4A2036]">🎟️ Pilih Voucher Pelipur Lara (berlaku 24 jam, 1× pakai):</div>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <input type="radio" name="admSoVoucherType" value="NONE" class="accent-[#D83162]" />
+          <span class="text-[11.5px] font-extrabold text-[#4A2036]">Tanpa Voucher (cuma info stok habis)</span>
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="admSoVoucherType" value="PCT" checked class="accent-[#D83162]" />
+            <span class="text-[11.5px] font-extrabold text-[#4A2036]">Ekstra Diskon % <span class="text-[10px] text-[#9A637B]">(stack Spin)</span></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <input type="number" id="admSoPctVal" value="2" min="1" max="30" class="w-14 px-2 py-1 rounded-lg bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-black text-center text-[#D83162]" />
+            <span class="text-xs font-black text-[#7A4961]">%</span>
+          </div>
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="admSoVoucherType" value="RP" class="accent-[#D83162]" />
+            <span class="text-[11.5px] font-extrabold text-[#4A2036]">Potongan Nominal Rp</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] font-black text-[#7A4961]">Rp</span>
+            <input type="number" id="admSoRpVal" value="2000" min="500" step="500" class="w-20 px-2 py-1 rounded-lg bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-black text-center text-[#D83162]" />
+          </div>
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#F5C2D7] cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="admSoVoucherType" value="STAMP" class="accent-[#D83162]" />
+            <span class="text-[11.5px] font-extrabold text-[#4A2036]">Bonus Stempel Loyalty <span class="text-[10px] text-[#9A637B]">(cair saat PAID)</span></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-black text-[#7A4961]">+</span>
+            <input type="number" id="admSoStampVal" value="1" min="1" max="3" class="w-12 px-2 py-1 rounded-lg bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-black text-center text-[#D83162]" />
+          </div>
+        </label>
+      </div>
+
+      <button type="button" id="admSoConfirmBtn" class="w-full py-2.5 px-4 rounded-2xl bg-[#D83162] hover:bg-[#B82555] text-white text-xs font-black shadow-md transition cursor-pointer">
+        🚫 Konfirmasi Stok Habis &amp; Update Layar Customer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var PLAN_B_LABELS = {
+    WA_NOTIFY: '💬 Kabari dulu via WA',
+    NEAREST_VARIANT: '✨ Tawarkan durasi/varian terdekat',
+    AUTO_CANCEL: '❌ Cancel aja kalau kosong'
+  };
+  var activeStockOutOrderId = null;
+
+  function parseStockMeta(voidReasonStr) {
+    var s = String(voidReasonStr || '');
+    var idx = s.indexOf('STOCK_META:');
+    if (idx === -1) return {};
+    try { return JSON.parse(s.slice(idx + 'STOCK_META:'.length)); } catch (e) { return {}; }
+  }
+
+  function getStoreBaseUrl() {
+    var inp = document.getElementById('customStoreUrlInput');
+    var u = inp ? String(inp.value || '').trim() : '';
+    if (!u) u = window.location.origin;
+    return u.replace(/\/+$/, '');
+  }
+
+  function formatVoucherSummary(v) {
+    if (!v || !v.type || v.type === 'NONE') return 'Tanpa Voucher';
+    if (v.type === 'PCT') return 'Ekstra Diskon +' + (Number(v.value) || 2) + '% (' + (v.code || 'SORRY') + ')';
+    if (v.type === 'RP') return 'Potongan ' + (typeof formatRp === 'function' ? formatRp(Number(v.value) || 0) : ('Rp ' + v.value)) + ' (' + (v.code || 'SORRY') + ')';
+    if (v.type === 'STAMP') return 'Bonus +' + (Number(v.value) || 1) + ' Stempel Loyalty (' + (v.code || 'SORRY') + ')';
+    return 'Tanpa Voucher';
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  window.ArchieAdminBuildStockPanel = function(order, orderCode) {
+    var st = String(order.status || '').toUpperCase();
+    if (st !== 'CHECKING_STOCK' && st !== 'STOCK_READY' && st !== 'OUT_OF_STOCK') return '';
+    var meta = parseStockMeta(order.void_reason);
+    var pbCode = meta.planB || (String(order.plan_label || '').match(/\|PLAN_B:([A-Z_]+)/) || [])[1] || 'WA_NOTIFY';
+    var pbText = PLAN_B_LABELS[pbCode] || meta.planBLabel || pbCode;
+
+    if (st === 'CHECKING_STOCK') {
+      return '<div class="rounded-2xl p-3 bg-[#FFF5F8] border-2 border-amber-300 space-y-2.5">'
+        + '<div class="flex flex-wrap items-center justify-between gap-2">'
+        + '<div class="text-[11px] font-black text-[#4A2036]">🔍 Customer Menunggu ACC Stok Dulu (Belum Spin &amp; Belum QRIS)</div>'
+        + '<span class="px-2.5 py-0.5 rounded-full bg-white border border-[#F5C2D7] text-[10px] font-extrabold text-[#9B2358]">Plan B: ' + escHtml(pbText) + '</span>'
+        + '</div>'
+        + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
+        + '<button type="button" data-sg-action="acc-stock" data-id="' + escHtml(order.id) + '" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-sm cursor-pointer">✅ ACC Stok Ready (Buka Spin)</button>'
+        + '<button type="button" data-sg-action="open-stock-out" data-id="' + escHtml(order.id) + '" class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black shadow-sm cursor-pointer">🚫 Stok Habis (+ Pilih Voucher)</button>'
+        + '</div>'
+        + '</div>';
+    }
+
+    if (st === 'STOCK_READY') {
+      return '<div class="rounded-2xl p-3 bg-emerald-50/80 border border-emerald-300 space-y-2">'
+        + '<div class="flex flex-wrap items-center justify-between gap-2">'
+        + '<div class="text-[11px] font-black text-emerald-900">✅ Stok Sudah Di-ACC! Customer bisa langsung Spin Diskon &amp; lanjut bayar.</div>'
+        + '<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800">Plan B: ' + escHtml(pbText) + '</span>'
+        + '</div>'
+        + '<div class="flex flex-wrap items-center gap-2">'
+        + '<button type="button" data-sg-action="copy-wa-ready" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#632B49] text-white text-[11px] font-black cursor-pointer">📋 Copy WA "Stok Ready + Link Lanjut"</button>'
+        + '<button type="button" data-sg-action="open-stock-out" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold cursor-pointer">🚫 Ubah ke Stok Habis</button>'
+        + '</div>'
+        + '</div>';
+    }
+
+    var vSum = formatVoucherSummary(meta.voucher);
+    var noteHtml = meta.stockNote ? ('<div class="text-[11px] font-bold text-[#4A2036] bg-white rounded-xl px-2.5 py-1.5 border border-[#F5C2D7]">💡 Alternatif: ' + escHtml(meta.stockNote) + '</div>') : '';
+    return '<div class="rounded-2xl p-3 bg-rose-50/80 border border-rose-300 space-y-2">'
+      + '<div class="flex flex-wrap items-center justify-between gap-2">'
+      + '<div class="text-[11px] font-black text-rose-900">🚫 Stok Habis — Layar Customer sudah otomatis ter-update</div>'
+      + '<span class="px-2.5 py-0.5 rounded-full bg-[#FFE4EE] border border-[#F5C2D7] text-[10px] font-black text-[#9B2358]">🎟️ ' + escHtml(vSum) + '</span>'
+      + '</div>'
+      + noteHtml
+      + '<div class="flex flex-wrap items-center gap-2">'
+      + '<button type="button" data-sg-action="copy-wa-out" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#632B49] text-white text-[11px] font-black cursor-pointer">📋 Copy WA "Stok Habis + Alternatif"</button>'
+      + '<button type="button" data-sg-action="acc-stock" data-id="' + escHtml(order.id) + '" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[10.5px] font-extrabold cursor-pointer">✅ Ubah ke Ready</button>'
+      + '</div>'
+      + '</div>';
+  };
+
+  async function updateOrderStockStatus(orderId, newStatus, metaObj) {
+    var order = (typeof allOrders !== 'undefined') ? allOrders.find(function(o) { return String(o.id) === String(orderId); }) : null;
+    var patch = { status: newStatus };
+    if (metaObj) patch.void_reason = 'STOCK_META:' + JSON.stringify(metaObj);
+    if (order) {
+      order.status = newStatus;
+      if (patch.void_reason) order.void_reason = patch.void_reason;
+    }
+    if (typeof renderOrdersList === 'function') renderOrdersList(true);
+    if (typeof updateDashboardStatsAndBadges === 'function') updateDashboardStatsAndBadges();
+
+    try {
+      var client = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+      if (client) {
+        await client.from('orders').update(patch).eq('id', orderId);
+      } else if (typeof supabaseRestRequest === 'function') {
+        await supabaseRestRequest('orders?id=eq.' + encodeURIComponent(orderId), { method: 'PATCH', body: JSON.stringify(patch) });
+      }
+    } catch (e) {}
+  }
+
+  function copyWaStockReady(orderId) {
+    var order = allOrders.find(function(o) { return String(o.id) === String(orderId); });
+    if (!order) return;
+    var code = (typeof formatOrderCode === 'function') ? formatOrderCode(order.id, order) : (order.order_code || '');
+    var cust = order.customer_name || order.initials || 'kak';
+    var cleanPlan = String(order.duration_tier || String(order.plan_label || '').split('[')[0]).trim();
+    var resumeLink = getStoreBaseUrl() + '/?resume=' + encodeURIComponent(code);
+    var msg = 'Halo kak ' + cust + ', stok untuk order *' + code + '* (' + (order.product_name || 'Produk') + ' - ' + cleanPlan + ') *READY* ya!\n\n'
+      + 'Langsung lanjut Spin Diskon & QRIS lewat link ini ya kak (nggak perlu isi data ulang):\n' + resumeLink;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).then(function() {
+        if (typeof showAdminToast === 'function') showAdminToast('📋 Template WA "Stok Ready + Link Lanjut" tersalin!');
+      });
+    }
+  }
+
+  function copyWaStockOut(orderId) {
+    var order = allOrders.find(function(o) { return String(o.id) === String(orderId); });
+    if (!order) return;
+    var code = (typeof formatOrderCode === 'function') ? formatOrderCode(order.id, order) : (order.order_code || '');
+    var cust = order.customer_name || order.initials || 'kak';
+    var cleanPlan = String(order.duration_tier || String(order.plan_label || '').split('[')[0]).trim();
+    var meta = parseStockMeta(order.void_reason);
+    var altLine = meta.stockNote ? ('\n\nOpsi alternatif yang ready sekarang: *' + meta.stockNote + '*') : '';
+    var vLine = (meta.voucher && meta.voucher.type && meta.voucher.type !== 'NONE')
+      ? ('\n\nSebagai permintaan maaf, Mimin kasih *Voucher Pelipur Lara: ' + formatVoucherSummary(meta.voucher) + '* yang otomatis nempel di web kalau kakak mau ganti paket lain (berlaku 24 jam) ✨')
+      : '';
+    var resumeLink = getStoreBaseUrl() + '/?resume=' + encodeURIComponent(code);
+    var msg = 'Halo kak ' + cust + ', maaf banget nih setelah Mimin cek ke gudang, stok *' + (order.product_name || 'Produk') + ' - ' + cleanPlan + '* (' + code + ') barusan banget kosong 😭'
+      + altLine + vLine
+      + '\n\nTenang, belum ada pembayaran yang masuk kok. Kakak bisa langsung pilih paket lain di sini (data diri tetap aman):\n' + resumeLink;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).then(function() {
+        if (typeof showAdminToast === 'function') showAdminToast('📋 Template WA "Stok Habis + Alternatif" tersalin!');
+      });
+    }
+  }
+
+  function openStockOutModal(orderId) {
+    var order = allOrders.find(function(o) { return String(o.id) === String(orderId); });
+    if (!order) return;
+    activeStockOutOrderId = orderId;
+    var code = (typeof formatOrderCode === 'function') ? formatOrderCode(order.id, order) : (order.order_code || '');
+    var meta = parseStockMeta(order.void_reason);
+    var pbCode = meta.planB || (String(order.plan_label || '').match(/\|PLAN_B:([A-Z_]+)/) || [])[1] || 'WA_NOTIFY';
+    document.getElementById('admSoOrderTitle').textContent = code + ' • ' + (order.product_name || 'Produk') + ' (' + (order.customer_name || order.initials || '') + ')';
+    document.getElementById('admSoPlanBInfo').textContent = 'Plan B Customer: ' + (PLAN_B_LABELS[pbCode] || pbCode);
+    document.getElementById('admSoAltNoteInput').value = meta.stockNote || '';
+    var m = document.getElementById('adminStockOutModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closeStockOutModal() {
+    activeStockOutOrderId = null;
+    var m = document.getElementById('adminStockOutModal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  }
+
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-sg-action]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-sg-action');
+    var oid = btn.getAttribute('data-id');
+    if (act === 'acc-stock') {
+      var ord = allOrders.find(function(o) { return String(o.id) === String(oid); });
+      var meta = parseStockMeta(ord && ord.void_reason);
+      updateOrderStockStatus(oid, 'STOCK_READY', meta).then(function() {
+        if (typeof playNotificationChime === 'function') playNotificationChime();
+        if (typeof showAdminToast === 'function') showAdminToast('✅ Stok di-ACC Ready! Layar customer langsung terbuka untuk Spin Diskon.');
+      });
+    } else if (act === 'open-stock-out') {
+      openStockOutModal(oid);
+    } else if (act === 'copy-wa-ready') {
+      copyWaStockReady(oid);
+    } else if (act === 'copy-wa-out') {
+      copyWaStockOut(oid);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var cBtn = document.getElementById('admSoCloseBtn');
+    if (cBtn) cBtn.addEventListener('click', closeStockOutModal);
+    var okBtn = document.getElementById('admSoConfirmBtn');
+    if (okBtn) {
+      okBtn.addEventListener('click', async function() {
+        if (!activeStockOutOrderId) return;
+        var oid = activeStockOutOrderId;
+        var ord = allOrders.find(function(o) { return String(o.id) === String(oid); });
+        var prevMeta = parseStockMeta(ord && ord.void_reason);
+        var vTypeEl = document.querySelector('input[name="admSoVoucherType"]:checked');
+        var vType = vTypeEl ? vTypeEl.value : 'NONE';
+        var vVal = 0;
+        if (vType === 'PCT') vVal = Math.max(1, Number(document.getElementById('admSoPctVal').value) || 2);
+        else if (vType === 'RP') vVal = Math.max(500, Number(document.getElementById('admSoRpVal').value) || 2000);
+        else if (vType === 'STAMP') vVal = Math.max(1, Number(document.getElementById('admSoStampVal').value) || 1);
+        var randCode = 'SORRY-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        var voucherObj = vType === 'NONE'
+          ? { type: 'NONE' }
+          : { type: vType, value: vVal, code: randCode, expiresAt: Date.now() + 24 * 3600 * 1000 };
+
+        var nextMeta = {
+          planB: prevMeta.planB || 'WA_NOTIFY',
+          planBLabel: prevMeta.planBLabel || '',
+          stockNote: (document.getElementById('admSoAltNoteInput').value || '').trim(),
+          voucher: voucherObj
+        };
+        await updateOrderStockStatus(oid, 'OUT_OF_STOCK', nextMeta);
+        closeStockOutModal();
+        if (typeof showAdminToast === 'function') {
+          showAdminToast('🚫 Status Stok Habis terkirim realtime ke layar customer!' + (vType !== 'NONE' ? (' (' + formatVoucherSummary(voucherObj) + ')') : ''));
+        }
+      });
+    }
+  });
+})();
+</script>
+
+<!-- =====================================================
+     ARCHIE_SERBU_X_V1: CEPAT CARI & 1-TAP COPAS REPLY MENFESS X (0 LINK & 0 HASHTAG)
+     ===================================================== -->
+<div id="serbuXModal" class="fixed inset-0 z-[125] hidden items-center justify-center p-3 sm:p-5 bg-[#381427]/60 backdrop-blur-sm">
+  <div class="w-full max-w-2xl rounded-[28px] bg-[#FFF5F8] border-2 border-[#F5C2D7] shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-[#4A2036]">
+    <div class="px-4 py-3 bg-[#FFE4EE] border-b border-[#F5C2D7] flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <div class="text-sm font-black text-[#4A2036]">⚡ Serbu X — Copas Cepat Anti-Shadowban</div>
+        <div class="text-[10.5px] font-bold text-[#7A4961]">0 link • 0 hashtag • Harga urut ke bawah • Auto-acak sapaan biar aman spam</div>
+      </div>
+      <button type="button" id="serbuXCloseBtn" class="w-8 h-8 rounded-full bg-white border border-[#F5C2D7] text-[#7A4961] text-xs font-black cursor-pointer">✕</button>
+    </div>
+
+    <div class="p-3.5 bg-white border-b border-[#F5C2D7] space-y-2 shrink-0">
+      <input type="text" id="serbuXSearchInput" placeholder="🔍 Ketik app atau kode shortcut (cth: nb, cnb, cpb, spb, vdb, xig, xtt)..."
+             class="w-full px-3.5 py-2 rounded-2xl bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
+      <div class="flex flex-wrap gap-1.5" id="serbuXFilterRow">
+        <button type="button" data-sxf="all" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-black bg-[#4A2036] text-white cursor-pointer">Semua</button>
+        <button type="button" data-sxf="harian" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Harian (h)</button>
+        <button type="button" data-sxf="mingguan" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Mingguan (m)</button>
+        <button type="button" data-sxf="bulanan" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Bulanan (b)</button>
+        <button type="button" data-sxf="tahunan" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Tahunan (t)</button>
+        <button type="button" data-sxf="sosneeds" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Sosneeds</button>
+      </div>
+    </div>
+
+    <div id="serbuXList" class="p-3.5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var SERBU_ITEMS = [{"code": "nh", "app": "Netflix", "dur": "harian", "title": "Netflix Harian", "lines": ["1p1u 1h : 6,4k", "1p1u 3h : 12,7k", "anlim 1h : 8k", "anlim 3h : 13,3k"]}, {"code": "nm", "app": "Netflix", "dur": "mingguan", "title": "Netflix Mingguan (7h)", "lines": ["1p1u 7h : 19k", "sempriv 7h : 19k", "anlim 7h : 19k"]}, {"code": "nb", "app": "Netflix", "dur": "bulanan", "title": "Netflix Bulanan", "lines": ["1p2u 1b : 31,7k", "1p2u 2b : 58k", "1p2u 3b : 89,6k", "1p1u 1b : 47,5k", "1p1u 2b : 89,6k", "1p1u 3b : 131,7k", "sempriv 1b : 58k", "anlim 1b : 63,3k"]}, {"code": "cnh", "app": "Canva Pro", "dur": "harian", "title": "Canva Pro Harian", "lines": ["member 1h : 3,3k", "member 2h : 4,3k", "member 3h : 5,4k", "member 4h-6h : 6,4k", "(designer +1k)"]}, {"code": "cnm", "app": "Canva Pro", "dur": "mingguan", "title": "Canva Pro Mingguan", "lines": ["member 7h : 7,5k", "(designer +1k)"]}, {"code": "cnb", "app": "Canva Pro", "dur": "bulanan", "title": "Canva Pro Bulanan", "lines": ["member 1b : 12,7k", "member 2b : 14,8k", "member 3b : 18k", "member 4b : 21,1k", "member 5b : 25,4k", "member 6b : 28,5k", "(designer +1k)"]}, {"code": "cnt", "app": "Canva Pro", "dur": "tahunan", "title": "Canva Tahunan & Edu Lifetime", "lines": ["member 1t (renew) : 33,8k", "member 1t (no renew) : 39k", "edu lifetime (gar 6b) : 35,9k", "edu lifetime (gar 1t) : 42,2k"]}, {"code": "cph", "app": "CapCut Pro", "dur": "harian", "title": "CapCut Private Harian", "lines": ["private 1h : 10,6k", "private 3h : 19k"]}, {"code": "cpm", "app": "CapCut Pro", "dur": "mingguan", "title": "CapCut Private Mingguan", "lines": ["private 7h : 26,4k"]}, {"code": "cpb", "app": "CapCut Pro", "dur": "bulanan", "title": "CapCut Private Bulanan", "lines": ["private 1b (renew) : 49,6k", "private 1b (no renew) : 58k"]}, {"code": "spb", "app": "Spotify", "dur": "bulanan", "title": "Spotify Bulanan", "lines": ["famplan reg luar 1b : 30,6k", "legal paid indo 1b : 59k"]}, {"code": "amb", "app": "Apple Music", "dur": "bulanan", "title": "Apple Music Bulanan", "lines": ["imess/famplan 1b : 24,3k"]}, {"code": "jxb", "app": "JOOX", "dur": "bulanan", "title": "JOOX Bulanan", "lines": ["vip 1b : 35,9k", "vip 3b : 59k"]}, {"code": "ytb", "app": "YouTube Premium", "dur": "bulanan", "title": "YouTube Premium Bulanan", "lines": ["famplan 1b : 12,7k", "famplan 3b : 21,1k", "famplan 4b : 26,4k", "indplan 1b : 22,2k", "indplan 2b (renew) : 41,2k", "indplan 3b (renew) : 53,8k"]}, {"code": "gph", "app": "ChatGPT", "dur": "harian", "title": "ChatGPT Plus 8U Harian", "lines": ["plus 8u 1h : 10,6k", "plus 8u 3h : 15,9k"]}, {"code": "gpm", "app": "ChatGPT", "dur": "mingguan", "title": "ChatGPT Plus 8U Mingguan", "lines": ["plus 8u 7h : 22,2k"]}, {"code": "gpb", "app": "ChatGPT", "dur": "bulanan", "title": "ChatGPT Bulanan", "lines": ["go sharing 5u 1b : 36,9k", "plus 8u legal paid 1b : 64,3k"]}, {"code": "gmb", "app": "Gemini AI Pro", "dur": "bulanan", "title": "Gemini AI Pro Bulanan", "lines": ["private 1b : 26,4k", "private 2b : 42,2k", "private 3b : 58k", "private 6b : 100,1k"]}, {"code": "gmt", "app": "Gemini AI Pro", "dur": "tahunan", "title": "Gemini AI Pro Tahunan", "lines": ["private 1t : 126,4k"]}, {"code": "clh", "app": "Claude AI Pro", "dur": "harian", "title": "Claude AI Pro Harian", "lines": ["shar 3u 1h : 35,9k", "shar 3u 3h : 48,5k", "shar 5u 3h : 41,2k", "private 1h : 48,5k", "private 3h : 89,6k"]}, {"code": "clm", "app": "Claude AI Pro", "dur": "mingguan", "title": "Claude AI Pro Mingguan", "lines": ["shar 5u 7h : 64,3k", "shar 3u 7h : 69,6k", "private 7h : 179k"]}, {"code": "vdh", "app": "Vidio Platinum", "dur": "harian", "title": "Vidio Platinum Harian", "lines": ["mobile shar 1h : 7,5k | 3h : 12,7k", "mobile priv 1h : 10,6k | 3h : 15,9k", "alldev shar 1h : 10,6k | 3h : 15,9k", "alldev priv 1h : 12,7k | 3h : 19k", "tv only priv 1h : 8,5k | 3h : 12,7k"]}, {"code": "vdm", "app": "Vidio Platinum", "dur": "mingguan", "title": "Vidio Platinum Mingguan", "lines": ["tv only shar 7h : 15,9k | priv : 21,1k", "mobile shar 7h : 19k | priv : 21,1k", "alldev shar 7h : 21,1k | priv : 26,4k"]}, {"code": "vdb", "app": "Vidio Platinum", "dur": "bulanan", "title": "Vidio Platinum Bulanan", "lines": ["tv only shar 1b : 26,4k | priv : 36,9k", "mobile shar 1b : 31,7k | priv : 42,2k", "alldev shar 1b : 36,9k | priv : 58k"]}, {"code": "dsh", "app": "Disney+", "dur": "harian", "title": "Disney+ Harian", "lines": ["standar 4u 1h : 4,3k | 3h : 9,6k", "standar 2u 1h : 6,4k | 3h : 12,2k", "prem 6u 1h : 5,4k | 3h : 12,7k", "prem 4u 1h : 8k | 3h : 11,2k"]}, {"code": "dsm", "app": "Disney+", "dur": "mingguan", "title": "Disney+ Mingguan (7h)", "lines": ["standar 4u 7h : 16,9k", "standar 2u 7h : 17,5k", "prem 6u 7h : 21,1k", "prem 4u 7h : 19k"]}, {"code": "dsb", "app": "Disney+", "dur": "bulanan", "title": "Disney+ Bulanan (1b)", "lines": ["standar 4u 1b : 36,9k", "standar 2u 1b : 47,5k", "prem 6u 1b : 36,9k", "prem 4u 1b : 48,5k"]}, {"code": "hbh", "app": "HBO Max", "dur": "harian", "title": "HBO Harian", "lines": ["standar shar 1h : 5,4k | 3h : 8,5k", "ultimate shar 1h : 7,5k | 3h : 12,7k", "ultimate anlim 1h : 8,5k | 3h : 19k"]}, {"code": "hbm", "app": "HBO Max", "dur": "mingguan", "title": "HBO Mingguan (7h)", "lines": ["standar shar 7h : 15,9k", "ultimate shar 7h : 21,1k", "ultimate anlim 7h : 26,4k"]}, {"code": "hbb", "app": "HBO Max", "dur": "bulanan", "title": "HBO Bulanan (1b)", "lines": ["standar shar 1b : 26,4k | priv : 79k", "ultimate shar 1b : 36,9k | priv : 131,7k", "ultimate anlim 1b : 47,5k"]}, {"code": "prh", "app": "Prime Video", "dur": "harian", "title": "Prime Video Harian", "lines": ["sharing 1h : 4,3k | 3h : 8,5k", "private 1h : 6,4k | 3h : 9,1k"]}, {"code": "prm", "app": "Prime Video", "dur": "mingguan", "title": "Prime Video Mingguan", "lines": ["sharing 7h : 12,7k", "private 7h : 11,2k"]}, {"code": "prb", "app": "Prime Video", "dur": "bulanan", "title": "Prime Video Bulanan", "lines": ["sharing 1b : 15,9k", "private 1b : 36,9k"]}, {"code": "vib", "app": "Viu", "dur": "bulanan", "title": "Viu Bulanan", "lines": ["private 1b : 10,6k | 2b : 15,9k | 3b : 21,1k | 6b : 31,7k", "antilimit 1b : 15,9k | 2b : 21,1k | 3b : 26,4k | 6b : 42,2k"]}, {"code": "vit", "app": "Viu", "dur": "tahunan", "title": "Viu Tahunan", "lines": ["private 1t : 42,2k", "antilimit 1t : 52,7k"]}, {"code": "wth", "app": "WeTV", "dur": "harian", "title": "WeTV Harian", "lines": ["sharing 3h : 7,5k"]}, {"code": "wtm", "app": "WeTV", "dur": "mingguan", "title": "WeTV Mingguan", "lines": ["sharing 7h : 10,6k"]}, {"code": "wtb", "app": "WeTV", "dur": "bulanan", "title": "WeTV Bulanan", "lines": ["sharing 1b : 15,9k | 3b : 31,7k", "antilimit 1b : 26,4k", "private 1b : 42,2k"]}, {"code": "wtt", "app": "WeTV", "dur": "tahunan", "title": "WeTV Tahunan", "lines": ["sharing 1t : 53,8k"]}, {"code": "iqh", "app": "iQIYI", "dur": "harian", "title": "iQIYI Harian", "lines": ["shar standar 1h : 4,3k", "shar standar 3h : 8,5k", "shar standar 5h : 10,6k"]}, {"code": "iqm", "app": "iQIYI", "dur": "mingguan", "title": "iQIYI Mingguan", "lines": ["shar standar 7h : 11,7k"]}, {"code": "iqb", "app": "iQIYI", "dur": "bulanan", "title": "iQIYI Bulanan", "lines": ["shar standar 1b : 15,9k | 2b : 21,1k | 3b : 31,7k", "shar prem 1b : 26,4k", "anlim prem 1b : 31,7k", "priv prem 1b : 47,5k"]}, {"code": "iqt", "app": "iQIYI", "dur": "tahunan", "title": "iQIYI Tahunan", "lines": ["shar standar 1t (no renew) : 42,2k"]}, {"code": "lkh", "app": "Loklok", "dur": "harian", "title": "Loklok Harian", "lines": ["priv standar 1h : 5,4k", "priv standar 3h : 11,2k"]}, {"code": "lkm", "app": "Loklok", "dur": "mingguan", "title": "Loklok Mingguan", "lines": ["priv standar 7h : 19k"]}, {"code": "lkb", "app": "Loklok", "dur": "bulanan", "title": "Loklok Bulanan", "lines": ["shar basic 1b : 28,5k", "shar standar 1b : 31,7k", "priv basic 1b : 63,3k", "priv standar 1b : 84,3k"]}, {"code": "zmh", "app": "Zoom 100P", "dur": "harian", "title": "Zoom 100P Harian", "lines": ["100p 1h : 15,9k", "100p 3h : 21,1k"]}, {"code": "zmm", "app": "Zoom 100P", "dur": "mingguan", "title": "Zoom 100P Mingguan", "lines": ["100p 7h : 47,5k", "100p 14h : 58k"]}, {"code": "zmb", "app": "Zoom 100P", "dur": "bulanan", "title": "Zoom 100P Bulanan", "lines": ["100p 1b : 79k"]}, {"code": "qbb", "app": "QuillBot", "dur": "bulanan", "title": "QuillBot Bulanan", "lines": ["sharing 1b : 26,4k", "private 1b : 63,3k"]}, {"code": "grb", "app": "Grammarly", "dur": "bulanan", "title": "Grammarly Bulanan & 7h", "lines": ["private 7h : 14,8k", "sharing 1b : 26,4k", "private 1b : 58k"]}, {"code": "msb", "app": "Microsoft 365", "dur": "bulanan", "title": "Microsoft 365 Bulanan", "lines": ["invite 1b : 15,9k | 2b : 26,4k | 3b : 31,7k", "famhead 1b : 47,5k"]}, {"code": "dlb", "app": "Duolingo", "dur": "bulanan", "title": "Duolingo Super Bulanan", "lines": ["famplan 1b : 21,1k | 2b : 31,7k | 3b : 42,2k | 6b : 73,8k", "indplan 1b : 31,7k | 2b : 39k | 3b : 47,5k", "head 1b : 47,5k"]}, {"code": "wkb", "app": "Wink", "dur": "bulanan", "title": "Wink Mingguan & Bulanan", "lines": ["andro shar 7h : 21,1k | 1b : 40,1k", "priv andro/ios 7h : 26,4k | 1b : 63,3k"]}, {"code": "mtb", "app": "Meitu", "dur": "bulanan", "title": "Meitu Mingguan & Bulanan", "lines": ["shar 7h : 15,9k | 1b : 29,6k", "priv 7h : 26,4k | 1b : 47,5k"]}, {"code": "amt", "app": "Alight Motion", "dur": "tahunan", "title": "Alight Motion Tahunan", "lines": ["sharing 1t : 31,7k", "private 1t : 52,7k"]}, {"code": "vct", "app": "VSCO X", "dur": "tahunan", "title": "VSCO X Tahunan", "lines": ["sharing android/ios 1t : 36,9k"]}, {"code": "lrt", "app": "Lightroom", "dur": "tahunan", "title": "Lightroom Tahunan", "lines": ["sharing 1t : 42,2k"]}, {"code": "csb", "app": "CamScanner", "dur": "bulanan", "title": "CamScanner Bulanan & Tahunan", "lines": ["sharing 1b : 21,1k | 1t : 42,2k", "private 1b : 31,7k"]}, {"code": "psb", "app": "PicsArt", "dur": "bulanan", "title": "PicsArt Bulanan", "lines": ["sharing 1b : 15,9k | 3b : 25,4k", "private 1b : 26,4k"]}, {"code": "rmb", "app": "Remini", "dur": "bulanan", "title": "Remini Bulanan", "lines": ["sharing 1b : 21,1k", "private 1b : 36,9k"]}, {"code": "dbxb", "app": "Dramabox", "dur": "bulanan", "title": "Dramabox 7h & 1b", "lines": ["sharing 7h : 15,9k | 1b : 26,4k", "private 7h : 30,6k | 1b : 69,6k"]}, {"code": "shmb", "app": "ShortMax", "dur": "bulanan", "title": "ShortMax 7h & 1b", "lines": ["sharing 7h : 21,1k | 1b : 26,4k", "private 7h : 25,4k | 1b : 79k"]}, {"code": "mllb", "app": "Melolo", "dur": "bulanan", "title": "Melolo 7h & 1b", "lines": ["sharing 7h : 15,9k | 1b : 21,1k", "private 7h : 31,7k | 1b : 58k"]}, {"code": "nshb", "app": "NetShort", "dur": "bulanan", "title": "NetShort 7h & 1b", "lines": ["sharing 7h : 26,4k | 1b : 42,2k", "private 7h : 25,4k | 1b : 59k"]}, {"code": "gcb", "app": "GetContact", "dur": "bulanan", "title": "GetContact", "lines": ["cek 1 nomor : 2,7k", "private 1b : 16,4k"]}, {"code": "vpnb", "app": "VPN", "dur": "bulanan", "title": "VPN (Express / HMA / Windscribe / Nord)", "lines": ["nord priv 3h : 9,1k", "hma shar 1b : 21,1k", "windscribe shar 1b : 23,2k", "express shar 1b : 26,4k | priv : 42,2k"]}, {"code": "xig", "app": "Instagram Sosneeds", "dur": "sosneeds", "title": "Sosneeds Instagram", "lines": ["followers ww (gar 7h) : 12,2k/100f", "followers indo (gar 7h) : 17,5k/100f", "likes/saves ww : 9,1k/100 | indo : 13,3k/100", "insights / reposts : 10,1k/100", "views : 2,5k/100v"]}, {"code": "xtt", "app": "TikTok Sosneeds", "dur": "sosneeds", "title": "Sosneeds TikTok (Gar 7h)", "lines": ["views : 4,8k/100v", "likes/saves ww : 10,1k/100 | indo : 17,5k/100", "reposts : 13,3k/100", "followers ww : 18,5k/100f | indo : 31,7k/100f"]}, {"code": "xtw", "app": "Twitter/X Sosneeds", "dur": "sosneeds", "title": "Sosneeds Twitter / X", "lines": ["views : 2,5k/100v", "bundle impressions : 4,8k/100i", "retweets : 15,4k/100r", "likes : 16,4k/100l", "followers ww : 17,5k/100f"]}, {"code": "xyt", "app": "YouTube Sosneeds", "dur": "sosneeds", "title": "Sosneeds YouTube (Gar 3h)", "lines": ["likes : 15,4k/100l", "views short : 16,4k/100v", "subscribers : 34,8k/50s"]}, {"code": "xfb", "app": "Facebook Sosneeds", "dur": "sosneeds", "title": "Sosneeds Facebook (Gar 7h)", "lines": ["likes post : 11,2k/100l", "followers profile/page : 12,2k/100f", "likes+followers page : 14,3k/100"]}, {"code": "xsh", "app": "Shopee Sosneeds", "dur": "sosneeds", "title": "Sosneeds Shopee (Gar 7h)", "lines": ["views video : 4,8k/100v", "likes produk/video : 9,1k/100l", "followers indo : 10,1k/100f"]}, {"code": "xsp", "app": "Spotify Sosneeds", "dur": "sosneeds", "title": "Sosneeds Spotify (Gar 3h)", "lines": ["followers : 10,1k/100f", "saves : 11,2k/100s", "plays : 12,2k/100p"]}, {"code": "xtg", "app": "Telegram Sosneeds", "dur": "sosneeds", "title": "Sosneeds Telegram (Gar 3h)", "lines": ["views : 2,5k/100v", "reactions positif : 4,8k/100r", "members : 12,2k/100m"]}, {"code": "xwa", "app": "WhatsApp Sosneeds", "dur": "sosneeds", "title": "Sosneeds WhatsApp Channel", "lines": ["reactions positif : 14,3k/100r", "members : 28,5k/100m"]}];
+  var OPENERS = [
+    'halo kak {title} ready yaa~ (˵ •̀ ᴗ - ˵ ) ✧',
+    'ready kak {title}~ ✧˖°',
+    'ada nih kak, {title} ready yaa~ ⸜(｡˃ ᵕ ˂ )⸝♡',
+    'halo kak, {title} aman ready~ (˵ •̀ ᴗ - ˵ ) ✧'
+  ];
+  var CLOSERS = [
+    'ada spin diskon 1–5% & tiket garansi web, dm / cek bio yaa ✧˖°',
+    'bisa spin diskon 1–5% + tiket garansi web, langsung dm / cek bio yaa (˵ •̀ ᴗ - ˵ ) ✧',
+    'fast proses + spin diskon 1–5% & tiket garansi web, dm / cek bio yaa ⸜(｡˃ ᵕ ˂ )⸝♡'
+  ];
+  var activeDur = 'all';
+  var spinIdx = 0;
+
+  function buildReplyText(item) {
+    var op = OPENERS[spinIdx % OPENERS.length].replace('{title}', item.title.toLowerCase());
+    var cl = CLOSERS[spinIdx % CLOSERS.length];
+    spinIdx++;
+    var bullets = item.lines.map(function(l) { return '• ' + l; }).join('\n');
+    return op + '\n' + bullets + '\n' + cl;
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderSerbuList() {
+    var box = document.getElementById('serbuXList');
+    if (!box) return;
+    var q = (document.getElementById('serbuXSearchInput').value || '').trim().toLowerCase();
+    var filtered = SERBU_ITEMS.filter(function(it) {
+      if (activeDur !== 'all' && it.dur !== activeDur) return false;
+      if (!q) return true;
+      return it.code.toLowerCase().includes(q) || it.app.toLowerCase().includes(q) || it.title.toLowerCase().includes(q);
+    });
+    if (!filtered.length) {
+      box.innerHTML = '<div class="col-span-full text-center py-8 text-xs font-bold text-[#7A4961]">Tidak ketemu~ coba ketik 2 huruf (misal: nb, cnb, spb, xig)</div>';
+      return;
+    }
+    box.innerHTML = filtered.map(function(it) {
+      var preview = it.lines.map(function(l) { return '• ' + esc(l); }).join('<br/>');
+      return '<div class="rounded-2xl bg-white border border-[#F5C2D7] p-3 flex flex-col justify-between gap-2 shadow-xs">'
+        + '<div class="space-y-1">'
+        + '<div class="flex items-center justify-between gap-1.5">'
+        + '<span class="text-xs font-black text-[#4A2036]">' + esc(it.title) + '</span>'
+        + '<span class="px-2 py-0.5 rounded-full bg-[#FFE4EE] border border-[#F5C2D7] text-[10px] font-black text-[#9B2358]">' + esc(it.code) + '</span>'
+        + '</div>'
+        + '<div class="text-[10.5px] font-semibold text-[#6D3B53] leading-snug">' + preview + '</div>'
+        + '</div>'
+        + '<button type="button" data-sx-copy="' + esc(it.code) + '" class="w-full py-1.5 px-3 rounded-xl bg-[#D83162] hover:bg-[#B82555] text-white text-[11px] font-black cursor-pointer transition">⚡ Copy Reply X</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var openBtn = document.getElementById('openSerbuXModalBtn');
+    var modal = document.getElementById('serbuXModal');
+    var closeBtn = document.getElementById('serbuXCloseBtn');
+    var searchInp = document.getElementById('serbuXSearchInput');
+
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderSerbuList();
+        setTimeout(function() { if (searchInp) searchInp.focus(); }, 60);
+      });
+    }
+    if (closeBtn && modal) {
+      closeBtn.addEventListener('click', function() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+    }
+    if (searchInp) searchInp.addEventListener('input', renderSerbuList);
+    document.addEventListener('click', function(ev) {
+      var fBtn = ev.target && ev.target.closest ? ev.target.closest('[data-sxf]') : null;
+      if (fBtn) {
+        activeDur = fBtn.getAttribute('data-sxf') || 'all';
+        document.querySelectorAll('.sxf-btn').forEach(function(b) {
+          var on = b.getAttribute('data-sxf') === activeDur;
+          b.className = on
+            ? 'sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-black bg-[#4A2036] text-white cursor-pointer'
+            : 'sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer';
+        });
+        renderSerbuList();
+        return;
+      }
+      var cBtn = ev.target && ev.target.closest ? ev.target.closest('[data-sx-copy]') : null;
+      if (cBtn) {
+        var code = cBtn.getAttribute('data-sx-copy');
+        var item = SERBU_ITEMS.find(function(x) { return x.code === code; });
+        if (!item) return;
+        var txt = buildReplyText(item);
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(txt).then(function() {
+            var old = cBtn.textContent;
+            cBtn.textContent = '✅ Tersalin (Siap Paste X!)';
+            setTimeout(function() { cBtn.textContent = old; }, 1300);
+            if (typeof showAdminToast === 'function') showAdminToast('⚡ Reply X [' + code + '] tersalin! (0 link, 0 hashtag)');
+          });
+        }
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
