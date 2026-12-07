@@ -305,6 +305,9 @@
         <button id="openGiveawayModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FFE0EC] to-[#FFF3C4] hover:from-[#FFD0E2] hover:to-[#FFE699] border border-[#D83162] text-[#4A2036] text-[11px] font-black transition cursor-pointer shadow-xs">
           🎁 Giveaway
         </button>
+          <button id="openSerbuXModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black shadow-xs transition cursor-pointer inline-flex items-center gap-1">
+            <span>⚡</span><span>Serbu X</span>
+          </button>
         <button id="openRedirectGuideModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#E8F5FE] hover:bg-[#D0ECFD] border border-[#90CDF4] text-[#1D9BF0] text-[11px] font-black transition cursor-pointer">
           🔗 Link Order
         </button>
@@ -8766,6 +8769,147 @@ create policy "Allow public read/write orders" on public.orders
         }
       });
     }
+  });
+})();
+</script>
+
+<!-- =====================================================
+     ARCHIE_SERBU_X_V1: CEPAT CARI & 1-TAP COPAS REPLY MENFESS X (0 LINK & 0 HASHTAG)
+     ===================================================== -->
+<div id="serbuXModal" class="fixed inset-0 z-[125] hidden items-center justify-center p-3 sm:p-5 bg-[#381427]/60 backdrop-blur-sm">
+  <div class="w-full max-w-2xl rounded-[28px] bg-[#FFF5F8] border-2 border-[#F5C2D7] shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-[#4A2036]">
+    <div class="px-4 py-3 bg-[#FFE4EE] border-b border-[#F5C2D7] flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <div class="text-sm font-black text-[#4A2036]">⚡ Serbu X — Copas Cepat Anti-Shadowban</div>
+        <div class="text-[10.5px] font-bold text-[#7A4961]">0 link • 0 hashtag • Harga urut ke bawah • Auto-acak sapaan biar aman spam</div>
+      </div>
+      <button type="button" id="serbuXCloseBtn" class="w-8 h-8 rounded-full bg-white border border-[#F5C2D7] text-[#7A4961] text-xs font-black cursor-pointer">✕</button>
+    </div>
+
+    <div class="p-3.5 bg-white border-b border-[#F5C2D7] space-y-2 shrink-0">
+      <input type="text" id="serbuXSearchInput" placeholder="🔍 Ketik app atau kode shortcut (cth: nb, cnb, cpb, spb, vdb, xig, xtt)..."
+             class="w-full px-3.5 py-2 rounded-2xl bg-[#FFF5F8] border border-[#F5C2D7] text-xs font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
+      <div class="flex flex-wrap gap-1.5" id="serbuXFilterRow">
+        <button type="button" data-sxf="all" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-black bg-[#4A2036] text-white cursor-pointer">Semua</button>
+        <button type="button" data-sxf="harian" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Harian (h)</button>
+        <button type="button" data-sxf="mingguan" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Mingguan (m)</button>
+        <button type="button" data-sxf="bulanan" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Bulanan (b)</button>
+        <button type="button" data-sxf="tahunan" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Tahunan (t)</button>
+        <button type="button" data-sxf="sosneeds" class="sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer">Sosneeds</button>
+      </div>
+    </div>
+
+    <div id="serbuXList" class="p-3.5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var SERBU_ITEMS = [{"code": "nh", "app": "Netflix", "dur": "harian", "title": "Netflix Harian", "lines": ["1p1u 1h : 6,4k", "1p1u 3h : 12,7k", "anlim 1h : 8k", "anlim 3h : 13,3k"]}, {"code": "nm", "app": "Netflix", "dur": "mingguan", "title": "Netflix Mingguan (7h)", "lines": ["1p1u 7h : 19k", "sempriv 7h : 19k", "anlim 7h : 19k"]}, {"code": "nb", "app": "Netflix", "dur": "bulanan", "title": "Netflix Bulanan", "lines": ["1p2u 1b : 31,7k", "1p2u 2b : 58k", "1p2u 3b : 89,6k", "1p1u 1b : 47,5k", "1p1u 2b : 89,6k", "1p1u 3b : 131,7k", "sempriv 1b : 58k", "anlim 1b : 63,3k"]}, {"code": "cnh", "app": "Canva Pro", "dur": "harian", "title": "Canva Pro Harian", "lines": ["member 1h : 3,3k", "member 2h : 4,3k", "member 3h : 5,4k", "member 4h-6h : 6,4k", "(designer +1k)"]}, {"code": "cnm", "app": "Canva Pro", "dur": "mingguan", "title": "Canva Pro Mingguan", "lines": ["member 7h : 7,5k", "(designer +1k)"]}, {"code": "cnb", "app": "Canva Pro", "dur": "bulanan", "title": "Canva Pro Bulanan", "lines": ["member 1b : 12,7k", "member 2b : 14,8k", "member 3b : 18k", "member 4b : 21,1k", "member 5b : 25,4k", "member 6b : 28,5k", "(designer +1k)"]}, {"code": "cnt", "app": "Canva Pro", "dur": "tahunan", "title": "Canva Tahunan & Edu Lifetime", "lines": ["member 1t (renew) : 33,8k", "member 1t (no renew) : 39k", "edu lifetime (gar 6b) : 35,9k", "edu lifetime (gar 1t) : 42,2k"]}, {"code": "cph", "app": "CapCut Pro", "dur": "harian", "title": "CapCut Private Harian", "lines": ["private 1h : 10,6k", "private 3h : 19k"]}, {"code": "cpm", "app": "CapCut Pro", "dur": "mingguan", "title": "CapCut Private Mingguan", "lines": ["private 7h : 26,4k"]}, {"code": "cpb", "app": "CapCut Pro", "dur": "bulanan", "title": "CapCut Private Bulanan", "lines": ["private 1b (renew) : 49,6k", "private 1b (no renew) : 58k"]}, {"code": "spb", "app": "Spotify", "dur": "bulanan", "title": "Spotify Bulanan", "lines": ["famplan reg luar 1b : 30,6k", "legal paid indo 1b : 59k"]}, {"code": "amb", "app": "Apple Music", "dur": "bulanan", "title": "Apple Music Bulanan", "lines": ["imess/famplan 1b : 24,3k"]}, {"code": "jxb", "app": "JOOX", "dur": "bulanan", "title": "JOOX Bulanan", "lines": ["vip 1b : 35,9k", "vip 3b : 59k"]}, {"code": "ytb", "app": "YouTube Premium", "dur": "bulanan", "title": "YouTube Premium Bulanan", "lines": ["famplan 1b : 12,7k", "famplan 3b : 21,1k", "famplan 4b : 26,4k", "indplan 1b : 22,2k", "indplan 2b (renew) : 41,2k", "indplan 3b (renew) : 53,8k"]}, {"code": "gph", "app": "ChatGPT", "dur": "harian", "title": "ChatGPT Plus 8U Harian", "lines": ["plus 8u 1h : 10,6k", "plus 8u 3h : 15,9k"]}, {"code": "gpm", "app": "ChatGPT", "dur": "mingguan", "title": "ChatGPT Plus 8U Mingguan", "lines": ["plus 8u 7h : 22,2k"]}, {"code": "gpb", "app": "ChatGPT", "dur": "bulanan", "title": "ChatGPT Bulanan", "lines": ["go sharing 5u 1b : 36,9k", "plus 8u legal paid 1b : 64,3k"]}, {"code": "gmb", "app": "Gemini AI Pro", "dur": "bulanan", "title": "Gemini AI Pro Bulanan", "lines": ["private 1b : 26,4k", "private 2b : 42,2k", "private 3b : 58k", "private 6b : 100,1k"]}, {"code": "gmt", "app": "Gemini AI Pro", "dur": "tahunan", "title": "Gemini AI Pro Tahunan", "lines": ["private 1t : 126,4k"]}, {"code": "clh", "app": "Claude AI Pro", "dur": "harian", "title": "Claude AI Pro Harian", "lines": ["shar 3u 1h : 35,9k", "shar 3u 3h : 48,5k", "shar 5u 3h : 41,2k", "private 1h : 48,5k", "private 3h : 89,6k"]}, {"code": "clm", "app": "Claude AI Pro", "dur": "mingguan", "title": "Claude AI Pro Mingguan", "lines": ["shar 5u 7h : 64,3k", "shar 3u 7h : 69,6k", "private 7h : 179k"]}, {"code": "vdh", "app": "Vidio Platinum", "dur": "harian", "title": "Vidio Platinum Harian", "lines": ["mobile shar 1h : 7,5k | 3h : 12,7k", "mobile priv 1h : 10,6k | 3h : 15,9k", "alldev shar 1h : 10,6k | 3h : 15,9k", "alldev priv 1h : 12,7k | 3h : 19k", "tv only priv 1h : 8,5k | 3h : 12,7k"]}, {"code": "vdm", "app": "Vidio Platinum", "dur": "mingguan", "title": "Vidio Platinum Mingguan", "lines": ["tv only shar 7h : 15,9k | priv : 21,1k", "mobile shar 7h : 19k | priv : 21,1k", "alldev shar 7h : 21,1k | priv : 26,4k"]}, {"code": "vdb", "app": "Vidio Platinum", "dur": "bulanan", "title": "Vidio Platinum Bulanan", "lines": ["tv only shar 1b : 26,4k | priv : 36,9k", "mobile shar 1b : 31,7k | priv : 42,2k", "alldev shar 1b : 36,9k | priv : 58k"]}, {"code": "dsh", "app": "Disney+", "dur": "harian", "title": "Disney+ Harian", "lines": ["standar 4u 1h : 4,3k | 3h : 9,6k", "standar 2u 1h : 6,4k | 3h : 12,2k", "prem 6u 1h : 5,4k | 3h : 12,7k", "prem 4u 1h : 8k | 3h : 11,2k"]}, {"code": "dsm", "app": "Disney+", "dur": "mingguan", "title": "Disney+ Mingguan (7h)", "lines": ["standar 4u 7h : 16,9k", "standar 2u 7h : 17,5k", "prem 6u 7h : 21,1k", "prem 4u 7h : 19k"]}, {"code": "dsb", "app": "Disney+", "dur": "bulanan", "title": "Disney+ Bulanan (1b)", "lines": ["standar 4u 1b : 36,9k", "standar 2u 1b : 47,5k", "prem 6u 1b : 36,9k", "prem 4u 1b : 48,5k"]}, {"code": "hbh", "app": "HBO Max", "dur": "harian", "title": "HBO Harian", "lines": ["standar shar 1h : 5,4k | 3h : 8,5k", "ultimate shar 1h : 7,5k | 3h : 12,7k", "ultimate anlim 1h : 8,5k | 3h : 19k"]}, {"code": "hbm", "app": "HBO Max", "dur": "mingguan", "title": "HBO Mingguan (7h)", "lines": ["standar shar 7h : 15,9k", "ultimate shar 7h : 21,1k", "ultimate anlim 7h : 26,4k"]}, {"code": "hbb", "app": "HBO Max", "dur": "bulanan", "title": "HBO Bulanan (1b)", "lines": ["standar shar 1b : 26,4k | priv : 79k", "ultimate shar 1b : 36,9k | priv : 131,7k", "ultimate anlim 1b : 47,5k"]}, {"code": "prh", "app": "Prime Video", "dur": "harian", "title": "Prime Video Harian", "lines": ["sharing 1h : 4,3k | 3h : 8,5k", "private 1h : 6,4k | 3h : 9,1k"]}, {"code": "prm", "app": "Prime Video", "dur": "mingguan", "title": "Prime Video Mingguan", "lines": ["sharing 7h : 12,7k", "private 7h : 11,2k"]}, {"code": "prb", "app": "Prime Video", "dur": "bulanan", "title": "Prime Video Bulanan", "lines": ["sharing 1b : 15,9k", "private 1b : 36,9k"]}, {"code": "vib", "app": "Viu", "dur": "bulanan", "title": "Viu Bulanan", "lines": ["private 1b : 10,6k | 2b : 15,9k | 3b : 21,1k | 6b : 31,7k", "antilimit 1b : 15,9k | 2b : 21,1k | 3b : 26,4k | 6b : 42,2k"]}, {"code": "vit", "app": "Viu", "dur": "tahunan", "title": "Viu Tahunan", "lines": ["private 1t : 42,2k", "antilimit 1t : 52,7k"]}, {"code": "wth", "app": "WeTV", "dur": "harian", "title": "WeTV Harian", "lines": ["sharing 3h : 7,5k"]}, {"code": "wtm", "app": "WeTV", "dur": "mingguan", "title": "WeTV Mingguan", "lines": ["sharing 7h : 10,6k"]}, {"code": "wtb", "app": "WeTV", "dur": "bulanan", "title": "WeTV Bulanan", "lines": ["sharing 1b : 15,9k | 3b : 31,7k", "antilimit 1b : 26,4k", "private 1b : 42,2k"]}, {"code": "wtt", "app": "WeTV", "dur": "tahunan", "title": "WeTV Tahunan", "lines": ["sharing 1t : 53,8k"]}, {"code": "iqh", "app": "iQIYI", "dur": "harian", "title": "iQIYI Harian", "lines": ["shar standar 1h : 4,3k", "shar standar 3h : 8,5k", "shar standar 5h : 10,6k"]}, {"code": "iqm", "app": "iQIYI", "dur": "mingguan", "title": "iQIYI Mingguan", "lines": ["shar standar 7h : 11,7k"]}, {"code": "iqb", "app": "iQIYI", "dur": "bulanan", "title": "iQIYI Bulanan", "lines": ["shar standar 1b : 15,9k | 2b : 21,1k | 3b : 31,7k", "shar prem 1b : 26,4k", "anlim prem 1b : 31,7k", "priv prem 1b : 47,5k"]}, {"code": "iqt", "app": "iQIYI", "dur": "tahunan", "title": "iQIYI Tahunan", "lines": ["shar standar 1t (no renew) : 42,2k"]}, {"code": "lkh", "app": "Loklok", "dur": "harian", "title": "Loklok Harian", "lines": ["priv standar 1h : 5,4k", "priv standar 3h : 11,2k"]}, {"code": "lkm", "app": "Loklok", "dur": "mingguan", "title": "Loklok Mingguan", "lines": ["priv standar 7h : 19k"]}, {"code": "lkb", "app": "Loklok", "dur": "bulanan", "title": "Loklok Bulanan", "lines": ["shar basic 1b : 28,5k", "shar standar 1b : 31,7k", "priv basic 1b : 63,3k", "priv standar 1b : 84,3k"]}, {"code": "zmh", "app": "Zoom 100P", "dur": "harian", "title": "Zoom 100P Harian", "lines": ["100p 1h : 15,9k", "100p 3h : 21,1k"]}, {"code": "zmm", "app": "Zoom 100P", "dur": "mingguan", "title": "Zoom 100P Mingguan", "lines": ["100p 7h : 47,5k", "100p 14h : 58k"]}, {"code": "zmb", "app": "Zoom 100P", "dur": "bulanan", "title": "Zoom 100P Bulanan", "lines": ["100p 1b : 79k"]}, {"code": "qbb", "app": "QuillBot", "dur": "bulanan", "title": "QuillBot Bulanan", "lines": ["sharing 1b : 26,4k", "private 1b : 63,3k"]}, {"code": "grb", "app": "Grammarly", "dur": "bulanan", "title": "Grammarly Bulanan & 7h", "lines": ["private 7h : 14,8k", "sharing 1b : 26,4k", "private 1b : 58k"]}, {"code": "msb", "app": "Microsoft 365", "dur": "bulanan", "title": "Microsoft 365 Bulanan", "lines": ["invite 1b : 15,9k | 2b : 26,4k | 3b : 31,7k", "famhead 1b : 47,5k"]}, {"code": "dlb", "app": "Duolingo", "dur": "bulanan", "title": "Duolingo Super Bulanan", "lines": ["famplan 1b : 21,1k | 2b : 31,7k | 3b : 42,2k | 6b : 73,8k", "indplan 1b : 31,7k | 2b : 39k | 3b : 47,5k", "head 1b : 47,5k"]}, {"code": "wkb", "app": "Wink", "dur": "bulanan", "title": "Wink Mingguan & Bulanan", "lines": ["andro shar 7h : 21,1k | 1b : 40,1k", "priv andro/ios 7h : 26,4k | 1b : 63,3k"]}, {"code": "mtb", "app": "Meitu", "dur": "bulanan", "title": "Meitu Mingguan & Bulanan", "lines": ["shar 7h : 15,9k | 1b : 29,6k", "priv 7h : 26,4k | 1b : 47,5k"]}, {"code": "amt", "app": "Alight Motion", "dur": "tahunan", "title": "Alight Motion Tahunan", "lines": ["sharing 1t : 31,7k", "private 1t : 52,7k"]}, {"code": "vct", "app": "VSCO X", "dur": "tahunan", "title": "VSCO X Tahunan", "lines": ["sharing android/ios 1t : 36,9k"]}, {"code": "lrt", "app": "Lightroom", "dur": "tahunan", "title": "Lightroom Tahunan", "lines": ["sharing 1t : 42,2k"]}, {"code": "csb", "app": "CamScanner", "dur": "bulanan", "title": "CamScanner Bulanan & Tahunan", "lines": ["sharing 1b : 21,1k | 1t : 42,2k", "private 1b : 31,7k"]}, {"code": "psb", "app": "PicsArt", "dur": "bulanan", "title": "PicsArt Bulanan", "lines": ["sharing 1b : 15,9k | 3b : 25,4k", "private 1b : 26,4k"]}, {"code": "rmb", "app": "Remini", "dur": "bulanan", "title": "Remini Bulanan", "lines": ["sharing 1b : 21,1k", "private 1b : 36,9k"]}, {"code": "dbxb", "app": "Dramabox", "dur": "bulanan", "title": "Dramabox 7h & 1b", "lines": ["sharing 7h : 15,9k | 1b : 26,4k", "private 7h : 30,6k | 1b : 69,6k"]}, {"code": "shmb", "app": "ShortMax", "dur": "bulanan", "title": "ShortMax 7h & 1b", "lines": ["sharing 7h : 21,1k | 1b : 26,4k", "private 7h : 25,4k | 1b : 79k"]}, {"code": "mllb", "app": "Melolo", "dur": "bulanan", "title": "Melolo 7h & 1b", "lines": ["sharing 7h : 15,9k | 1b : 21,1k", "private 7h : 31,7k | 1b : 58k"]}, {"code": "nshb", "app": "NetShort", "dur": "bulanan", "title": "NetShort 7h & 1b", "lines": ["sharing 7h : 26,4k | 1b : 42,2k", "private 7h : 25,4k | 1b : 59k"]}, {"code": "gcb", "app": "GetContact", "dur": "bulanan", "title": "GetContact", "lines": ["cek 1 nomor : 2,7k", "private 1b : 16,4k"]}, {"code": "vpnb", "app": "VPN", "dur": "bulanan", "title": "VPN (Express / HMA / Windscribe / Nord)", "lines": ["nord priv 3h : 9,1k", "hma shar 1b : 21,1k", "windscribe shar 1b : 23,2k", "express shar 1b : 26,4k | priv : 42,2k"]}, {"code": "xig", "app": "Instagram Sosneeds", "dur": "sosneeds", "title": "Sosneeds Instagram", "lines": ["followers ww (gar 7h) : 12,2k/100f", "followers indo (gar 7h) : 17,5k/100f", "likes/saves ww : 9,1k/100 | indo : 13,3k/100", "insights / reposts : 10,1k/100", "views : 2,5k/100v"]}, {"code": "xtt", "app": "TikTok Sosneeds", "dur": "sosneeds", "title": "Sosneeds TikTok (Gar 7h)", "lines": ["views : 4,8k/100v", "likes/saves ww : 10,1k/100 | indo : 17,5k/100", "reposts : 13,3k/100", "followers ww : 18,5k/100f | indo : 31,7k/100f"]}, {"code": "xtw", "app": "Twitter/X Sosneeds", "dur": "sosneeds", "title": "Sosneeds Twitter / X", "lines": ["views : 2,5k/100v", "bundle impressions : 4,8k/100i", "retweets : 15,4k/100r", "likes : 16,4k/100l", "followers ww : 17,5k/100f"]}, {"code": "xyt", "app": "YouTube Sosneeds", "dur": "sosneeds", "title": "Sosneeds YouTube (Gar 3h)", "lines": ["likes : 15,4k/100l", "views short : 16,4k/100v", "subscribers : 34,8k/50s"]}, {"code": "xfb", "app": "Facebook Sosneeds", "dur": "sosneeds", "title": "Sosneeds Facebook (Gar 7h)", "lines": ["likes post : 11,2k/100l", "followers profile/page : 12,2k/100f", "likes+followers page : 14,3k/100"]}, {"code": "xsh", "app": "Shopee Sosneeds", "dur": "sosneeds", "title": "Sosneeds Shopee (Gar 7h)", "lines": ["views video : 4,8k/100v", "likes produk/video : 9,1k/100l", "followers indo : 10,1k/100f"]}, {"code": "xsp", "app": "Spotify Sosneeds", "dur": "sosneeds", "title": "Sosneeds Spotify (Gar 3h)", "lines": ["followers : 10,1k/100f", "saves : 11,2k/100s", "plays : 12,2k/100p"]}, {"code": "xtg", "app": "Telegram Sosneeds", "dur": "sosneeds", "title": "Sosneeds Telegram (Gar 3h)", "lines": ["views : 2,5k/100v", "reactions positif : 4,8k/100r", "members : 12,2k/100m"]}, {"code": "xwa", "app": "WhatsApp Sosneeds", "dur": "sosneeds", "title": "Sosneeds WhatsApp Channel", "lines": ["reactions positif : 14,3k/100r", "members : 28,5k/100m"]}];
+  var OPENERS = [
+    'halo kak {title} ready yaa~ (˵ •̀ ᴗ - ˵ ) ✧',
+    'ready kak {title}~ ✧˖°',
+    'ada nih kak, {title} ready yaa~ ⸜(｡˃ ᵕ ˂ )⸝♡',
+    'halo kak, {title} aman ready~ (˵ •̀ ᴗ - ˵ ) ✧'
+  ];
+  var CLOSERS = [
+    'ada spin diskon 1–5% & tiket garansi web, dm / cek bio yaa ✧˖°',
+    'bisa spin diskon 1–5% + tiket garansi web, langsung dm / cek bio yaa (˵ •̀ ᴗ - ˵ ) ✧',
+    'fast proses + spin diskon 1–5% & tiket garansi web, dm / cek bio yaa ⸜(｡˃ ᵕ ˂ )⸝♡'
+  ];
+  var activeDur = 'all';
+  var spinIdx = 0;
+
+  function buildReplyText(item) {
+    var op = OPENERS[spinIdx % OPENERS.length].replace('{title}', item.title.toLowerCase());
+    var cl = CLOSERS[spinIdx % CLOSERS.length];
+    spinIdx++;
+    var bullets = item.lines.map(function(l) { return '• ' + l; }).join('\n');
+    return op + '\n' + bullets + '\n' + cl;
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderSerbuList() {
+    var box = document.getElementById('serbuXList');
+    if (!box) return;
+    var q = (document.getElementById('serbuXSearchInput').value || '').trim().toLowerCase();
+    var filtered = SERBU_ITEMS.filter(function(it) {
+      if (activeDur !== 'all' && it.dur !== activeDur) return false;
+      if (!q) return true;
+      return it.code.toLowerCase().includes(q) || it.app.toLowerCase().includes(q) || it.title.toLowerCase().includes(q);
+    });
+    if (!filtered.length) {
+      box.innerHTML = '<div class="col-span-full text-center py-8 text-xs font-bold text-[#7A4961]">Tidak ketemu~ coba ketik 2 huruf (misal: nb, cnb, spb, xig)</div>';
+      return;
+    }
+    box.innerHTML = filtered.map(function(it) {
+      var preview = it.lines.map(function(l) { return '• ' + esc(l); }).join('<br/>');
+      return '<div class="rounded-2xl bg-white border border-[#F5C2D7] p-3 flex flex-col justify-between gap-2 shadow-xs">'
+        + '<div class="space-y-1">'
+        + '<div class="flex items-center justify-between gap-1.5">'
+        + '<span class="text-xs font-black text-[#4A2036]">' + esc(it.title) + '</span>'
+        + '<span class="px-2 py-0.5 rounded-full bg-[#FFE4EE] border border-[#F5C2D7] text-[10px] font-black text-[#9B2358]">' + esc(it.code) + '</span>'
+        + '</div>'
+        + '<div class="text-[10.5px] font-semibold text-[#6D3B53] leading-snug">' + preview + '</div>'
+        + '</div>'
+        + '<button type="button" data-sx-copy="' + esc(it.code) + '" class="w-full py-1.5 px-3 rounded-xl bg-[#D83162] hover:bg-[#B82555] text-white text-[11px] font-black cursor-pointer transition">⚡ Copy Reply X</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var openBtn = document.getElementById('openSerbuXModalBtn');
+    var modal = document.getElementById('serbuXModal');
+    var closeBtn = document.getElementById('serbuXCloseBtn');
+    var searchInp = document.getElementById('serbuXSearchInput');
+
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderSerbuList();
+        setTimeout(function() { if (searchInp) searchInp.focus(); }, 60);
+      });
+    }
+    if (closeBtn && modal) {
+      closeBtn.addEventListener('click', function() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+    }
+    if (searchInp) searchInp.addEventListener('input', renderSerbuList);
+    document.addEventListener('click', function(ev) {
+      var fBtn = ev.target && ev.target.closest ? ev.target.closest('[data-sxf]') : null;
+      if (fBtn) {
+        activeDur = fBtn.getAttribute('data-sxf') || 'all';
+        document.querySelectorAll('.sxf-btn').forEach(function(b) {
+          var on = b.getAttribute('data-sxf') === activeDur;
+          b.className = on
+            ? 'sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-black bg-[#4A2036] text-white cursor-pointer'
+            : 'sxf-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white text-[#7A4961] border border-[#F5C2D7] cursor-pointer';
+        });
+        renderSerbuList();
+        return;
+      }
+      var cBtn = ev.target && ev.target.closest ? ev.target.closest('[data-sx-copy]') : null;
+      if (cBtn) {
+        var code = cBtn.getAttribute('data-sx-copy');
+        var item = SERBU_ITEMS.find(function(x) { return x.code === code; });
+        if (!item) return;
+        var txt = buildReplyText(item);
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(txt).then(function() {
+            var old = cBtn.textContent;
+            cBtn.textContent = '✅ Tersalin (Siap Paste X!)';
+            setTimeout(function() { cBtn.textContent = old; }, 1300);
+            if (typeof showAdminToast === 'function') showAdminToast('⚡ Reply X [' + code + '] tersalin! (0 link, 0 hashtag)');
+          });
+        }
+      }
+    });
   });
 })();
 </script>
