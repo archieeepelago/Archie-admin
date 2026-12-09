@@ -7597,7 +7597,8 @@ create policy "Allow public read/write orders" on public.orders
   };
 
   async function updateOrderStockStatus(orderId, newStatus, metaObj) {
-    var order = (typeof allOrders !== 'undefined') ? allOrders.find(function(o) { return String(o.id) === String(orderId); }) : null;
+    var oidStr = String(orderId);
+    var order = (typeof allOrders !== 'undefined') ? allOrders.find(function(o) { return String(o.id) === oidStr; }) : null;
     var patch = { status: newStatus };
     if (metaObj) patch.void_reason = 'STOCK_META:' + JSON.stringify(metaObj);
     if (order) {
@@ -7607,26 +7608,59 @@ create policy "Allow public read/write orders" on public.orders
     if (typeof renderOrdersList === 'function') renderOrdersList(true);
     if (typeof updateDashboardStatsAndBadges === 'function') updateDashboardStatsAndBadges();
 
+    var savedOk = false;
+    var client = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
     try {
-      var client = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
       if (client) {
-        await client.from('orders').update(patch).eq('id', orderId);
-        // Instant Broadcast ping to customer popup (works in <150ms even if Postgres Realtime replication is off!)
-        if (typeof client.channel === 'function') {
-          try {
-            var ch = client.channel('archie-stock-' + orderId);
-            ch.subscribe(function(st) {
-              if (st === 'SUBSCRIBED') {
-                ch.send({ type: 'broadcast', event: 'stock_update', payload: { id: orderId, status: newStatus } })
-                  .finally(function() { setTimeout(function() { try { client.removeChannel(ch); } catch (e) {} }, 500); });
-              }
-            });
-          } catch (e) {}
+        var updRes = await client.from('orders').update(patch).eq('id', orderId);
+        if (!updRes || !updRes.error) {
+          savedOk = true;
+        } else {
+          console.warn('Supabase client stock update error, fallback ke REST:', updRes.error);
         }
-      } else if (typeof supabaseRestRequest === 'function') {
-        await supabaseRestRequest('orders?id=eq.' + encodeURIComponent(orderId), { method: 'PATCH', body: JSON.stringify(patch) });
       }
-    } catch (e) {}
+      if (!savedOk && typeof supabaseRestRequest === 'function') {
+        await supabaseRestRequest('orders?id=eq.' + encodeURIComponent(oidStr), {
+          method: 'PATCH',
+          body: JSON.stringify(patch)
+        });
+        savedOk = true;
+      }
+    } catch (e) {
+      console.error('updateOrderStockStatus DB error:', e);
+    }
+
+    if (!savedOk) {
+      if (typeof showAdminToast === 'function') {
+        showAdminToast('⚠️ Gagal menyimpan status stok ke server! Pastikan login admin aktif lalu klik lagi.');
+      }
+      return false;
+    }
+
+    // Instant Broadcast ping to customer popup (<150ms, works even when public.orders RLS & Realtime replication are locked!)
+    if (client && typeof client.channel === 'function') {
+      try {
+        var bPayload = {
+          id: oidStr,
+          order_code: (order && order.order_code) ? String(order.order_code) : '',
+          status: newStatus,
+          void_reason: patch.void_reason || (order && order.void_reason) || ''
+        };
+        var ch = client.channel('archie-stock-' + oidStr);
+        ch.subscribe(function(st) {
+          if (st === 'SUBSCRIBED') {
+            ch.send({ type: 'broadcast', event: 'stock_update', payload: bPayload });
+            setTimeout(function() {
+              try { ch.send({ type: 'broadcast', event: 'stock_update', payload: bPayload }); } catch (_) {}
+            }, 350);
+            setTimeout(function() {
+              try { client.removeChannel(ch); } catch (_) {}
+            }, 1400);
+          }
+        });
+      } catch (e) {}
+    }
+    return true;
   }
 
   function copyWaStockReady(orderId) {
@@ -7696,7 +7730,8 @@ create policy "Allow public read/write orders" on public.orders
     if (act === 'acc-stock') {
       var ord = allOrders.find(function(o) { return String(o.id) === String(oid); });
       var meta = parseStockMeta(ord && ord.void_reason);
-      updateOrderStockStatus(oid, 'STOCK_READY', meta).then(function() {
+      updateOrderStockStatus(oid, 'STOCK_READY', meta).then(function(ok) {
+        if (!ok) return;
         if (typeof playNotificationChime === 'function') playNotificationChime();
         if (typeof showAdminToast === 'function') showAdminToast('✅ Stok di-ACC Ready! Layar customer langsung terbuka untuk Spin Diskon.');
       });
@@ -7736,7 +7771,8 @@ create policy "Allow public read/write orders" on public.orders
           stockNote: (document.getElementById('admSoAltNoteInput').value || '').trim(),
           voucher: voucherObj
         };
-        await updateOrderStockStatus(oid, 'OUT_OF_STOCK', nextMeta);
+        var okOut = await updateOrderStockStatus(oid, 'OUT_OF_STOCK', nextMeta);
+        if (!okOut) return;
         closeStockOutModal();
         if (typeof showAdminToast === 'function') {
           showAdminToast('🚫 Status Stok Habis terkirim realtime ke layar customer!' + (vType !== 'NONE' ? (' (' + formatVoucherSummary(voucherObj) + ')') : ''));
