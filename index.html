@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#D83162" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Archie Admin" />
   <title>Archie'pelago — Admin Command Center &amp; Kontrol Garansi</title>
   <!-- ========================================================================= -->
   <!-- LOGO TAB WEBSITE OTOMATIS (DEFAULT SPARXIE + OVERRIDE FILE GITHUB):       -->
@@ -302,8 +307,8 @@
 
       <div class="flex flex-wrap items-center gap-1.5">
         
-        <button id="openGiveawayModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FFE0EC] to-[#FFF3C4] hover:from-[#FFD0E2] hover:to-[#FFE699] border border-[#D83162] text-[#4A2036] text-[11px] font-black transition cursor-pointer shadow-xs">
-          🎁 Giveaway
+        <button id="openPhoneNotifModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-400 text-emerald-900 text-[11px] font-black transition cursor-pointer shadow-xs inline-flex items-center gap-1">
+          <span>📲</span><span>Notif HP 24/7</span>
         </button>
           <button id="openSerbuXModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black shadow-xs transition cursor-pointer inline-flex items-center gap-1">
             <span>⚡</span><span>Serbu X</span>
@@ -339,6 +344,16 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="relative z-10 max-w-5xl mx-auto px-4 pt-4 space-y-3.5">
+    <!-- LIVE PRIORITY ACTION BAR (CHECKING_STOCK & WAITING_QRIS) -->
+    <div id="adminPriorityActionBar" class="hidden rounded-2xl bg-gradient-to-r from-[#4A2036] via-[#8E2055] to-[#D83162] text-white px-4 py-2.5 shadow-md border-2 border-[#FFE066] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FFE066] animate-ping shrink-0"></span>
+        <div id="adminPriorityActionText" class="text-xs font-black leading-snug">Ada antrean order butuh tindakan cepat!</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="adminPriorityJumpBtn" type="button" class="px-3 py-1 rounded-full bg-[#FFE066] hover:bg-amber-300 text-[#4A2036] text-[10.5px] font-black cursor-pointer transition">⚡ Lihat Antrean</button>
+      </div>
+    </div>
 
     <!-- ========================================================================= -->
     <!-- SLEEK COMMAND BAR: SEARCH, AUTO-SHORTEN LINK GARANSI & QUICK ACTIONS       -->
@@ -1857,15 +1872,20 @@ create policy "Allow public read/write orders" on public.orders
           });
 
           rows.forEach(r => {
-            if (r.status === 'WAITING_SECRET_PRICE' || r.status === 'WAITING_QRIS') {
-              const key = `${r.id}_${r.status}`;
+            const stUp = String(r.status || '').toUpperCase();
+            if (stUp === 'CHECKING_STOCK' || stUp === 'WAITING_SECRET_PRICE' || stUp === 'WAITING_QRIS' || stUp === 'QRIS_REQUESTED') {
+              const key = `${r.id}_${stUp}`;
               if (firstLoadDone && !knownActionOrderIds.has(key)) {
                 playNotificationChime();
-                showAdminToast(
-                  r.status === 'WAITING_SECRET_PRICE'
+                const toastTitle = stUp === 'CHECKING_STOCK'
+                  ? `🚨 CEK STOK SEGERA: ${r.initials || 'Customer'} (${formatOrderCode(r.id)}) — ${r.product_name || 'Produk'}!`
+                  : (stUp === 'WAITING_SECRET_PRICE'
                     ? `👀 ${r.initials || 'Customer'} (${formatOrderCode(r.id)}) minta harga Secret Menu!`
-                    : `🛒 ${r.initials || 'Customer'} (${formatOrderCode(r.id)}) minta QRIS (${formatRp(r.final_price)})!`
-                );
+                    : `🛒 ${r.initials || 'Customer'} (${formatOrderCode(r.id)}) minta QRIS (${formatRp(r.final_price)})!`);
+                showAdminToast(toastTitle);
+                if (typeof window.ArchieAdminDispatchPhoneNotif === 'function') {
+                  window.ArchieAdminDispatchPhoneNotif(toastTitle, `${r.product_name || ''} • ${String(r.plan_label || '').split('[')[0].trim()} • ${formatRp(r.final_price || r.base_price)}`);
+                }
               }
               knownActionOrderIds.add(key);
             }
@@ -7427,1064 +7447,6 @@ create policy "Allow public read/write orders" on public.orders
 </script>
 
 
-<!-- ========================================================================= -->
-<!-- ARCHIE'PELAGO — INTEGRATED GIVEAWAY MANAGER (ARCHIEE- + SPIN WHEEL)       -->
-<!-- ========================================================================= -->
-<div id="gwAdminModal" class="fixed inset-0 z-[90] hidden bg-[#4A2036]/60 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
-  <div class="max-w-5xl mx-auto bg-white rounded-[30px] border-2 border-[#F5B8CE] shadow-2xl overflow-hidden my-2">
-    <!-- Modal Header -->
-    <div class="bg-gradient-to-r from-[#FFF0F6] via-[#FFF9EE] to-[#FFF0F6] border-b border-[#F5B8CE] px-5 py-4 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <h2 class="text-base sm:text-lg font-black text-[#4A2036]">🎁 Archie'pelago Giveaway Manager</h2>
-          <span id="gwAdminLiveCount" class="px-2.5 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[10px] font-black">0 Peserta</span>
-        </div>
-        <p class="text-[11px] font-semibold text-[#7A4961]">Atur syarat &amp; hadiah super fleksibel, cek SS peserta, lalu Spin The Wheel setelah timer habis untuk generate kode <b class="text-[#D83162]">ARCHIEE-</b>.</p>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button id="gwAdminCopyLinkBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF0F6] border border-[#F5B8CE] text-[#9B2358] text-[11px] font-black cursor-pointer">🔗 Copy Link /giveaway</button>
-        <button id="gwAdminRefreshBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF0F6] border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black cursor-pointer">🔄 Sync</button>
-        <button id="gwAdminCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#4A2036] text-[#FFE066] text-[11px] font-black cursor-pointer">✕ Tutup</button>
-      </div>
-    </div>
-
-    <!-- Campaign Selector + Subtabs -->
-    <div class="px-5 py-3 bg-[#FFF9FB] border-b border-[#F5B8CE] flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="gwCampaignSelect" class="px-3 py-1.5 rounded-xl border border-[#F5B8CE] bg-white text-xs font-extrabold text-[#4A2036] max-w-[260px]"></select>
-        <button id="gwNewCampaignBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer">➕ Event Baru</button>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" data-gw-tab="setup" class="gw-subtab px-3 py-1.5 rounded-xl bg-[#4A2036] text-[#FFE066] text-[11px] font-black cursor-pointer">⚙️ Atur Event</button>
-        <button type="button" data-gw-tab="entries" class="gw-subtab px-3 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black cursor-pointer">👥 Peserta &amp; Cek SS</button>
-        <button type="button" data-gw-tab="wheel" class="gw-subtab px-3 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-[#4A2036] text-[11px] font-black cursor-pointer">🎡 Spin Pemenang</button>
-      </div>
-    </div>
-
-    <!-- Body -->
-    <div class="p-5 space-y-4">
-      <div id="gwAdminNotice" class="hidden rounded-2xl px-4 py-2.5 text-xs font-bold"></div>
-
-      <!-- TAB 1: SETUP EVENT -->
-      <div id="gwTabSetup" class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Judul Giveaway</label>
-            <input id="gwTitleInp" type="text" placeholder="Giveaway Netflix &amp; Spotify Archie'pelago" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Label Hadiah (Tampil di Web Peserta)</label>
-            <input id="gwPrizeLabelInp" type="text" placeholder="1x App Premium Gratis / Voucher Rp 25.000" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Deskripsi Singkat</label>
-            <input id="gwSubtitleInp" type="text" placeholder="Ikuti syarat di bawah, upload SS bukti, tunggu timer habis &amp; cek siapa pemenangnya!" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
-          </div>
-        </div>
-
-        <!-- UNLIMITED 4-COLUMN MODULAR GIVEAWAY RULE ENGINE (COVERS ALL 50+ SCENARIOS) -->
-        <div class="rounded-2xl bg-[#FFF5F8] border border-[#F5B8CE] p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-black text-[#D83162]">🎁 Aturan Hadiah Unlimited (4 Kolom Modular • Kode ARCHIEE-)</div>
-            <div class="flex flex-wrap gap-1">
-              <button type="button" data-gw-preset="free1d" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">🎁 Free 1 Hari</button>
-              <button type="button" data-gw-preset="free1m" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">🔥 Free 1 Bulan</button>
-              <button type="button" data-gw-preset="rp10k" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">💸 Potong 10rb</button>
-              <button type="button" data-gw-preset="pct20" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">✨ Ekstra +20%</button>
-              <button type="button" data-gw-preset="pct50" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">⚡ +50% (Max 20rb)</button>
-              <button type="button" data-gw-preset="grand" class="gw-preset-btn px-2 py-0.5 rounded-lg bg-white hover:bg-[#FFE4EE] border border-[#F5B8CE] text-[10px] font-black text-[#4A2036] cursor-pointer">👑 Bebas (Max 50rb)</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <!-- Col 1: Target Produk -->
-            <div class="space-y-1">
-              <label class="block text-[10.5px] font-bold text-[#6D3B53]">1. Target Produk (kosong = Semua)</label>
-              <input id="gwPrizeKeywordInp" type="text" placeholder="Semua Produk / misal: Netflix, Spotify" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
-              <select id="gwCatalogQuickAddSel" class="w-full px-2.5 py-1 rounded-lg border border-[#F5B8CE] bg-[#FFF9FB] text-[10.5px] font-bold text-[#7A4961]">
-                <option value="">+ Pilih cepat dari katalog...</option>
-              </select>
-            </div>
-
-            <!-- Col 2: Target Paket / Durasi -->
-            <div class="space-y-1">
-              <label class="block text-[10.5px] font-bold text-[#6D3B53]">2. Target Durasi/Paket (kosong = Semua)</label>
-              <input id="gwRuleDurationInp" type="text" placeholder="Semua / misal: 1 Hari, 1 Bulan, Sharing" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-bold text-[#4A2036]" />
-              <div class="flex flex-wrap gap-1">
-                <button type="button" data-gw-dur="1 Hari" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">1 Hari</button>
-                <button type="button" data-gw-dur="7 Hari" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">7 Hari</button>
-                <button type="button" data-gw-dur="1 Bulan" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">1 Bulan</button>
-                <button type="button" data-gw-dur="Sharing" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">Sharing</button>
-                <button type="button" data-gw-dur="Private" class="gw-dur-chip px-1.5 py-0.5 rounded bg-white border border-[#F5B8CE] text-[9.5px] font-bold text-[#7A4961] cursor-pointer">Private</button>
-              </div>
-            </div>
-
-            <!-- Col 3: Jenis & Nilai Potongan -->
-            <div class="space-y-1">
-              <label class="block text-[10.5px] font-bold text-[#6D3B53]">3. Jenis &amp; Nilai Potongan</label>
-              <select id="gwPrizeTypeSel" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-white text-xs font-extrabold text-[#4A2036]">
-                <option value="FREE_ANY">🎁 Gratis 100% (Rp 0)</option>
-                <option value="DISCOUNT_RP">💸 Potongan Nominal (Rp)</option>
-                <option value="DISCOUNT_PCT">✨ Ekstra Diskon Persen (%)</option>
-              </select>
-              <div class="grid grid-cols-2 gap-1.5">
-                <input id="gwPrizeValueInp" type="number" min="0" value="0" placeholder="Rp / %" title="Nominal Rp atau Persen %" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
-                <input id="gwPrizeMaxCapInp" type="number" min="0" value="0" placeholder="Max Rp" title="Maksimal Potongan Rp (0 = Bebas)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
-              </div>
-            </div>
-
-            <!-- Col 4: Syarat Tambahan -->
-            <div class="space-y-1">
-              <label class="block text-[10.5px] font-bold text-[#6D3B53]">4. Syarat Tambahan (Opsional)</label>
-              <div class="grid grid-cols-2 gap-1.5">
-                <input id="gwRuleMinSpendInp" type="number" min="0" value="0" placeholder="Min Rp" title="Minimal Belanja Rp (0 = Bebas)" class="w-full px-2.5 py-2 rounded-xl border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
-                <input id="gwRuleValidDaysInp" type="number" min="0" value="0" placeholder="Exp Hari" title="Batas Tukar (Hari, 0 = Bebas)" class="w-full px-2.5 py-2 rounded-xl border border-[#F5B8CE] bg-white text-[11px] font-bold text-[#4A2036]" />
-              </div>
-              <select id="gwRuleStackSel" class="w-full px-2.5 py-1.5 rounded-lg border border-[#F5B8CE] bg-white text-[10.5px] font-extrabold text-[#4A2036]">
-                <option value="STACK">➕ Tambahan di atas Wheel (Stack)</option>
-                <option value="REPLACE">🔄 Gantikan Diskon Wheel</option>
-              </select>
-            </div>
-          </div>
-          <div id="gwRuleLivePreviewLine" class="rounded-xl bg-white/90 border border-[#F5C2D7] px-3 py-1.5 text-[10.5px] font-bold text-[#6D3B53]"></div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Batas Waktu Timer Berakhir</label>
-            <input id="gwEndsAtInp" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Jumlah Pemenang (Bisa &gt; 1)</label>
-            <input id="gwWinnerCountInp" type="number" min="1" max="50" value="1" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Status Event</label>
-            <select id="gwStatusSel" class="w-full px-3 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-extrabold text-[#4A2036]">
-              <option value="OPEN">🟢 OPEN (Pendaftaran Dibuka)</option>
-              <option value="CLOSED">⏳ CLOSED (Tutup &amp; Siap Spin)</option>
-              <option value="ANNOUNCED">🎉 ANNOUNCED (Pemenang Tayang)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-black text-[#4A2036] mb-1">Syarat Giveaway (1 baris = 1 syarat)</label>
-            <textarea id="gwRulesInp" rows="4" placeholder="Follow akun X @archietestie&#10;Like &amp; Retweet postingan giveaway&#10;Reply done + tag 1 teman" class="w-full px-3.5 py-2.5 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]"></textarea>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <label class="block text-[11px] font-black text-[#4A2036] mb-1">Link Web Customer (untuk tombol Tukar Kode)</label>
-              <input id="gwCustomerUrlInp" type="text" placeholder="/customer atau URL lengkap Web Customer" class="w-full px-3.5 py-2 rounded-xl border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036]" />
-            </div>
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFF5F8] border border-[#F5B8CE] text-xs font-extrabold text-[#4A2036] cursor-pointer">
-              <input id="gwIsActiveChk" type="checkbox" checked class="accent-[#D83162] w-4 h-4" /> Jadikan Event Aktif di Halaman /giveaway
-            </label>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-[#F5B8CE]">
-          <button id="gwDeleteCampaignBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-black cursor-pointer">🗑️ Hapus Event Ini</button>
-          <button id="gwSaveCampaignBtn" type="button" class="px-5 py-2.5 rounded-xl sweet-btn text-xs font-black cursor-pointer">💾 Simpan Pengaturan Giveaway</button>
-        </div>
-      </div>
-
-      <!-- TAB 2: ENTRIES & SS VERIFICATION -->
-      <div id="gwTabEntries" class="hidden space-y-3">
-        <div id="gwStatsBar" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-gw-filter="ALL" class="gw-efilter px-2.5 py-1 rounded-lg bg-[#4A2036] text-[#FFE066] text-[10.5px] font-black cursor-pointer">Semua</button>
-            <button type="button" data-gw-filter="PENDING" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">⏳ Pending</button>
-            <button type="button" data-gw-filter="APPROVED" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">✅ Valid</button>
-            <button type="button" data-gw-filter="REJECTED" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">❌ Gugur</button>
-            <button type="button" data-gw-filter="WINNER" class="gw-efilter px-2.5 py-1 rounded-lg bg-white border border-[#F5B8CE] text-[#4A2036] text-[10.5px] font-black cursor-pointer">🏆 Pemenang</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="gwApproveAllPendingBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[10.5px] font-black cursor-pointer">✅ Validkan Semua Pending</button>
-            <input id="gwSearchEntryInp" type="text" placeholder="Cari @username..." class="px-3 py-1 rounded-lg border border-[#F5B8CE] bg-[#FFF9FB] text-xs font-bold text-[#4A2036] w-40" />
-          </div>
-        </div>
-        <div id="gwEntriesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[52vh] overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- TAB 3: SPIN THE WHEEL -->
-      <div id="gwTabWheel" class="hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-7 flex flex-col items-center space-y-3 bg-gradient-to-b from-[#3A162B] via-[#4E1E3A] to-[#2E1122] rounded-3xl border-2 border-[#FFE066]/70 p-5 shadow-xl">
-            <div id="gwWheelLockBanner" class="w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center"></div>
-            <div id="gwWheelLiveTicker" class="px-4 py-1.5 rounded-full bg-white/10 border border-[#FFE066]/50 text-[#FFE066] text-xs font-mono font-black tracking-wide min-w-[200px] text-center">🎯 Siap Diputar</div>
-            <div class="relative flex items-center justify-center py-2">
-              <svg id="gwWheelPointerSvg" width="40" height="44" viewBox="0 0 40 44" class="absolute -top-1 z-20 drop-shadow-md transition-transform duration-75" style="transform-origin: 20px 6px;">
-                <path d="M20 42 L6 12 A14 14 0 1 1 34 12 Z" fill="#D83162" stroke="#4A2036" stroke-width="3"/>
-                <circle cx="20" cy="14" r="5" fill="#FFE066" stroke="#4A2036" stroke-width="2"/>
-              </svg>
-              <canvas id="gwWheelCanvas" width="360" height="360" style="width:340px;height:340px;" class="max-w-full rounded-full shadow-xl bg-transparent"></canvas>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-2 w-full">
-              <button id="gwSpinBtn" type="button" class="px-6 py-3 rounded-2xl sweet-btn text-xs sm:text-sm font-black cursor-pointer">🎡 PUTAR RODA PEMENANG</button>
-              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#F5B8CE] text-[10.5px] font-extrabold text-[#7A4961] cursor-pointer">
-                <input id="gwForceUnlockChk" type="checkbox" class="accent-[#D83162]" /> Override Timer (Tes)
-              </label>
-            </div>
-            <div id="gwLastWinnerBanner" class="hidden w-full rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-3.5 text-center space-y-1"></div>
-          </div>
-
-          <div class="lg:col-span-5 space-y-3">
-            <div class="rounded-2xl bg-white border-2 border-[#F5B8CE] p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-[#4A2036]">🏆 Daftar Pemenang Terpilih</h3>
-                <span id="gwWinnerSlotBadge" class="px-2 py-0.5 rounded-full bg-[#4A2036] text-[#FFE066] text-[10px] font-black">0 / 1</span>
-              </div>
-              <div id="gwWheelWinnersList" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
-              <div class="pt-2 border-t border-dashed border-[#F5B8CE] space-y-2">
-                <button id="gwAnnounceWinnersBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-xs font-black transition cursor-pointer">📢 Umumkan Pemenang ke Web /giveaway</button>
-                <button id="gwCopyTweetAnnounceBtn" type="button" class="w-full py-2 rounded-xl bg-[#FFF0F6] hover:bg-[#FFE0EC] border border-[#F5B8CE] text-[#9B2358] text-xs font-black transition cursor-pointer">📋 Copy Teks Pengumuman untuk X / Twitter</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- SS Lightbox -->
-<div id="gwLightbox" class="fixed inset-0 z-[100] hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-  <div class="relative max-w-2xl w-full flex flex-col items-center gap-2">
-    <img id="gwLightboxImg" src="" alt="Bukti SS" class="max-h-[82vh] rounded-2xl border-2 border-white shadow-2xl object-contain" />
-    <button id="gwLightboxClose" type="button" class="px-4 py-1.5 rounded-full bg-white text-[#4A2036] text-xs font-black cursor-pointer">✕ Tutup Preview</button>
-  </div>
-</div>
-
-<script>
-(function() {
-  const $ = (id) => document.getElementById(id);
-  let gwCampaigns = [];
-  let gwActiveCampId = null;
-  let gwEntries = [];
-  let gwFilter = 'ALL';
-  let gwWheelAngle = 0;
-  let gwSpinning = false;
-
-  let gwRealtimeCh = null;
-  function getSb() {
-    if (typeof getSupabaseClient === 'function') {
-      const c = getSupabaseClient();
-      if (c) return c;
-    }
-    if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
-    if (window.supabase && typeof window.supabase.createClient === 'function' && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined') {
-      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-    return null;
-  }
-  function ensureGwRealtime() {
-    const sb = getSb();
-    if (!sb || gwRealtimeCh || typeof sb.channel !== 'function') return;
-    try {
-      gwRealtimeCh = sb.channel('archie_gw_live_entries')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'giveaway_entries' }, () => {
-          if (!$('gwAdminModal').classList.contains('hidden')) loadGwData();
-        })
-        .subscribe();
-    } catch (_) {}
-  }
-
-  function esc(s) {
-    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-
-  function showNotice(msg, isErr) {
-    const el = $('gwAdminNotice');
-    if (!el) return;
-    el.textContent = msg;
-    el.className = 'rounded-2xl px-4 py-2.5 text-xs font-bold ' + (isErr ? 'bg-rose-50 border border-rose-200 text-rose-700' : 'bg-emerald-50 border border-emerald-200 text-emerald-700');
-    el.classList.remove('hidden');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.add('hidden'), 4500);
-  }
-
-  function toLocalInputVal(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
-  function generateRewardCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let suf = '';
-    for (let i = 0; i < 4; i++) suf += chars[Math.floor(Math.random() * chars.length)];
-    return 'ARCHIEE-' + suf;
-  }
-
-  function getSelectedCampaign() {
-    return gwCampaigns.find(c => String(c.id) === String(gwActiveCampId)) || null;
-  }
-
-  async function loadGwData() {
-    const sb = getSb();
-    if (!sb) { showNotice('Supabase client belum siap.', true); return; }
-    const { data: camps, error } = await sb.from('giveaway_campaigns').select('*').order('created_at', { ascending: false });
-    if (error) {
-      showNotice('Tabel giveaway belum ada di Supabase. Jalankan dulu file giveaway_supabase_setup.sql di SQL Editor.', true);
-      return;
-    }
-    gwCampaigns = camps || [];
-    const stillExists = gwCampaigns.some(c => String(c.id) === String(gwActiveCampId));
-    if ((!gwActiveCampId || !stillExists) && gwCampaigns.length) {
-      const act = gwCampaigns.find(c => c.is_active) || gwCampaigns[0];
-      gwActiveCampId = act.id;
-    }
-    renderCampaignSelect();
-    populateCampaignForm(getSelectedCampaign());
-    ensureGwRealtime();
-
-    if (gwActiveCampId) {
-      const { data: ents, error: entsErr } = await sb
-        .from('giveaway_entries')
-        .select('*')
-        .eq('campaign_id', gwActiveCampId)
-        .order('created_at', { ascending: false });
-      if (entsErr) {
-        showNotice('Gagal memuat peserta: ' + (entsErr.message || entsErr), true);
-        gwEntries = [];
-      } else {
-        gwEntries = ents || [];
-      }
-      if (!gwEntries.length && gwCampaigns.length > 1) {
-        const { count: otherCnt } = await sb
-          .from('giveaway_entries')
-          .select('id', { count: 'exact', head: true });
-        if (otherCnt && otherCnt > 0) {
-          showNotice(`Info: Event ini 0 peserta, tapi ada ${otherCnt} peserta di event giveaway lain (cek dropdown event di kiri atas).`, false);
-        }
-      }
-    } else {
-      gwEntries = [];
-    }
-    $('gwAdminLiveCount').textContent = `${gwEntries.length} Peserta`;
-    renderEntriesTab();
-    renderWheelTab();
-  }
-
-  function renderCampaignSelect() {
-    const sel = $('gwCampaignSelect');
-    if (!sel) return;
-    if (!gwCampaigns.length) {
-      sel.innerHTML = '<option value="">(Belum ada event — isi form &amp; Simpan)</option>';
-      return;
-    }
-    sel.innerHTML = gwCampaigns.map(c =>
-      `<option value="${c.id}" ${String(c.id) === String(gwActiveCampId) ? 'selected' : ''}>${c.is_active ? '🟢 ' : ''}${esc(c.title)} (${c.status})</option>`
-    ).join('');
-  }
-
-  function populateCampaignForm(c) {
-    if (!c) {
-      $('gwTitleInp').value = "Giveaway Archie'pelago";
-      $('gwPrizeLabelInp').value = "1x App Premium Gratis";
-      $('gwSubtitleInp').value = "Masukin username X kamu + upload SS bukti syarat, tunggu timer habis & cek pengumumannya!";
-      $('gwPrizeTypeSel').value = 'FREE_ANY';
-      $('gwPrizeKeywordInp').value = '';
-      if ($('gwRuleDurationInp')) $('gwRuleDurationInp').value = '';
-      $('gwPrizeValueInp').value = '0';
-      $('gwPrizeMaxCapInp').value = '0';
-      if ($('gwRuleMinSpendInp')) $('gwRuleMinSpendInp').value = '0';
-      if ($('gwRuleValidDaysInp')) $('gwRuleValidDaysInp').value = '0';
-      if ($('gwRuleStackSel')) $('gwRuleStackSel').value = 'STACK';
-      populateGwCatalogDropdown();
-      updateGwRulePreview();
-      const defEnd = new Date(Date.now() + 24 * 3600 * 1000);
-      $('gwEndsAtInp').value = toLocalInputVal(defEnd.toISOString());
-      $('gwWinnerCountInp').value = '1';
-      $('gwStatusSel').value = 'OPEN';
-      $('gwRulesInp').value = "Follow akun X utama Archie'pelago\nLike & Retweet postingan giveaway\nReply done + tag 1 teman";
-      $('gwCustomerUrlInp').value = '/customer';
-      $('gwIsActiveChk').checked = true;
-      return;
-    }
-    $('gwTitleInp').value = c.title || '';
-    $('gwPrizeLabelInp').value = c.prize_label || '';
-    $('gwSubtitleInp').value = c.subtitle || '';
-    const normType = (c.prize_type === 'FREE_PRODUCT') ? 'FREE_ANY' : (c.prize_type || 'FREE_ANY');
-    $('gwPrizeTypeSel').value = normType;
-    let parsedRule = { products: [], durations: [], minSpend: 0, validDays: 0, stackMode: 'STACK' };
-    const rawKw = String(c.prize_product_keyword || '').trim();
-    if (rawKw.startsWith('{')) {
-      try { parsedRule = Object.assign(parsedRule, JSON.parse(rawKw)); } catch (_) {}
-    } else if (rawKw) {
-      parsedRule.products = [rawKw];
-    }
-    $('gwPrizeKeywordInp').value = Array.isArray(parsedRule.products) ? parsedRule.products.join(', ') : '';
-    if ($('gwRuleDurationInp')) $('gwRuleDurationInp').value = Array.isArray(parsedRule.durations) ? parsedRule.durations.join(', ') : '';
-    $('gwPrizeValueInp').value = String(c.prize_value || 0);
-    $('gwPrizeMaxCapInp').value = String(c.prize_max_cap || 0);
-    if ($('gwRuleMinSpendInp')) $('gwRuleMinSpendInp').value = String(parsedRule.minSpend || 0);
-    if ($('gwRuleValidDaysInp')) $('gwRuleValidDaysInp').value = String(parsedRule.validDays || 0);
-    if ($('gwRuleStackSel')) $('gwRuleStackSel').value = parsedRule.stackMode === 'REPLACE' ? 'REPLACE' : 'STACK';
-    populateGwCatalogDropdown();
-    updateGwRulePreview();
-    $('gwEndsAtInp').value = toLocalInputVal(c.ends_at);
-    $('gwWinnerCountInp').value = String(c.winner_count || 1);
-    $('gwStatusSel').value = c.status || 'OPEN';
-    $('gwRulesInp').value = Array.isArray(c.rules_json) ? c.rules_json.join('\n') : '';
-    $('gwCustomerUrlInp').value = c.customer_web_url || '/customer';
-    $('gwIsActiveChk').checked = Boolean(c.is_active);
-  }
-
-  function renderEntriesTab() {
-    const total = gwEntries.length;
-    const pending = gwEntries.filter(e => e.status === 'PENDING').length;
-    const approved = gwEntries.filter(e => e.status === 'APPROVED').length;
-    const rejected = gwEntries.filter(e => e.status === 'REJECTED').length;
-    const winners = gwEntries.filter(e => e.status === 'WINNER').length;
-
-    $('gwStatsBar').innerHTML = [
-      ['Total Masuk', total, 'bg-[#FFF5F8] text-[#4A2036]'],
-      ['Pending', pending, 'bg-amber-50 text-amber-800'],
-      ['Valid (Siap Spin)', approved, 'bg-emerald-50 text-emerald-700'],
-      ['Gugur', rejected, 'bg-rose-50 text-rose-700'],
-      ['Pemenang', winners, 'bg-[#4A2036] text-[#FFE066]']
-    ].map(([lbl, num, cls]) => `<div class="rounded-2xl border border-[#F5B8CE] px-3 py-2 ${cls}"><div class="text-[10px] font-bold opacity-80">${lbl}</div><div class="text-base font-black">${num}</div></div>`).join('');
-
-    const q = ($('gwSearchEntryInp').value || '').trim().toLowerCase();
-    const filtered = gwEntries.filter(e => {
-      if (gwFilter !== 'ALL' && e.status !== gwFilter) return false;
-      if (q && !String(e.twitter_username || '').toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    const grid = $('gwEntriesGrid');
-    if (!filtered.length) {
-      grid.innerHTML = '<div class="md:col-span-2 text-center py-8 text-xs font-bold text-[#9A637B]">Belum ada peserta di filter ini.</div>';
-      return;
-    }
-
-    grid.innerHTML = filtered.map(e => {
-      const imgs = Array.isArray(e.proof_images) ? e.proof_images : [];
-      const badgeMap = {
-        PENDING: 'bg-amber-50 text-amber-800 border-amber-200',
-        APPROVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
-        WINNER: 'bg-[#4A2036] text-[#FFE066] border-[#4A2036]'
-      };
-      return `
-        <div class="rounded-2xl border border-[#F5B8CE] bg-[#FFF9FB] p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-black text-[#4A2036]">${esc(e.twitter_username)}</div>
-              <div class="text-[10px] font-bold text-[#9A637B]">PIN: <span class="font-mono text-[#4A2036]">${esc(e.claim_pin)}</span> • ${new Date(e.created_at).toLocaleString('id-ID')}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeMap[e.status] || ''}">${e.status}</span>
-          </div>
-          ${e.reward_code ? `<div class="rounded-xl bg-[#4A2036] text-[#FFE066] px-3 py-1.5 text-[11px] font-mono font-black flex items-center justify-between"><span>🎁 ${esc(e.reward_code)}</span><span class="text-[10px] font-sans">${e.redeemed_at ? '✅ Ditukar (' + esc(e.redeemed_order_id || '-') + ')' : 'Belum ditukar'}</span></div>` : ''}
-          <div class="flex flex-wrap gap-1.5">
-            ${imgs.map((src, idx) => `<img src="${src}" data-gw-zoom="${esc(src)}" alt="SS ${idx+1}" class="w-16 h-16 rounded-xl object-cover border border-[#F5B8CE] cursor-pointer hover:opacity-85" />`).join('')}
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            ${e.status !== 'WINNER' ? `
-              <button type="button" data-gw-setst="${e.id}:APPROVED" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-black cursor-pointer">✅ Valid</button>
-              <button type="button" data-gw-setst="${e.id}:REJECTED" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10.5px] font-black cursor-pointer">❌ Gugur</button>
-            ` : ''}
-            <button type="button" data-gw-delentry="${e.id}" class="ml-auto px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 text-[10.5px] font-black cursor-pointer">🗑️</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    grid.querySelectorAll('[data-gw-zoom]').forEach(img => {
-      img.addEventListener('click', () => {
-        $('gwLightboxImg').src = img.getAttribute('data-gw-zoom');
-        $('gwLightbox').classList.remove('hidden');
-      });
-    });
-    grid.querySelectorAll('[data-gw-setst]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const [eid, st] = btn.getAttribute('data-gw-setst').split(':');
-        const sb = getSb();
-        await sb.from('giveaway_entries').update({ status: st }).eq('id', Number(eid));
-        await loadGwData();
-      });
-    });
-    grid.querySelectorAll('[data-gw-delentry]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const eid = Number(btn.getAttribute('data-gw-delentry'));
-        if (!confirm('Hapus peserta ini dari giveaway?')) return;
-        const sb = getSb();
-        await sb.from('giveaway_entries').delete().eq('id', eid);
-        await loadGwData();
-      });
-    });
-  }
-
-  let gwAudioCtx = null;
-  function playGwTick(freq) {
-    try {
-      if (!gwAudioCtx) gwAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (gwAudioCtx.state === 'suspended') gwAudioCtx.resume();
-      const osc = gwAudioCtx.createOscillator();
-      const gain = gwAudioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq || 640, gwAudioCtx.currentTime);
-      gain.gain.setValueAtTime(0.06, gwAudioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, gwAudioCtx.currentTime + 0.045);
-      osc.connect(gain);
-      gain.connect(gwAudioCtx.destination);
-      osc.start();
-      osc.stop(gwAudioCtx.currentTime + 0.05);
-    } catch (_) {}
-  }
-
-  function playGwFanfare() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-      setTimeout(() => playGwTick(f), idx * 90);
-    });
-  }
-
-  function fireGwAdminConfetti() {
-    const colors = ['#D83162', '#FFE066', '#FF85A1', '#C8A2FF', '#7AD8B5', '#FFB36B'];
-    for (let i = 0; i < 36; i++) {
-      const p = document.createElement('div');
-      p.style.cssText = 'position:fixed;top:-10px;z-index:200;pointer-events:none;transition:transform 2.2s cubic-bezier(0.2,0.8,0.3,1),opacity 2.2s ease;';
-      p.style.left = (15 + Math.random() * 70) + 'vw';
-      p.style.width = (7 + Math.random() * 6) + 'px';
-      p.style.height = (7 + Math.random() * 6) + 'px';
-      p.style.borderRadius = Math.random() > 0.4 ? '999px' : '2px';
-      p.style.background = colors[i % colors.length];
-      document.body.appendChild(p);
-      requestAnimationFrame(() => {
-        p.style.transform = `translate3d(${(Math.random()-0.5)*220}px, 105vh, 0) rotate(${(Math.random()-0.5)*720}deg)`;
-        p.style.opacity = '0';
-      });
-      setTimeout(() => p.remove(), 2400);
-    }
-  }
-
-  function drawWheel(eligible, lightPhase) {
-    const canvas = $('gwWheelCanvas');
-    if (!canvas) return;
-    const dpr = Math.max(2, window.devicePixelRatio || 2);
-    const size = 340;
-    if (canvas.width !== size * dpr) {
-      canvas.width = size * dpr;
-      canvas.height = size * dpr;
-    }
-    const ctx = canvas.getContext('2d');
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    const cx = size / 2;
-    const cy = size / 2;
-    const outerR = size / 2 - 4;
-    const wheelR = outerR - 16;
-    ctx.clearRect(0, 0, size, size);
-
-    // Outer metallic berry-gold rim
-    const rimGrad = ctx.createLinearGradient(0, 0, size, size);
-    rimGrad.addColorStop(0, '#5E2442');
-    rimGrad.addColorStop(0.5, '#D83162');
-    rimGrad.addColorStop(1, '#4A2036');
-    ctx.beginPath();
-    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-    ctx.fillStyle = rimGrad;
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#FFE066';
-    ctx.stroke();
-
-    // 16 twinkling fairy bulbs on outer rim
-    const bulbCount = 16;
-    const phase = Math.floor(lightPhase || 0);
-    for (let b = 0; b < bulbCount; b++) {
-      const ba = (b / bulbCount) * Math.PI * 2;
-      const bx = cx + Math.cos(ba) * (outerR - 8);
-      const by = cy + Math.sin(ba) * (outerR - 8);
-      const lit = (b + phase) % 2 === 0;
-      ctx.beginPath();
-      ctx.arc(bx, by, lit ? 4 : 3, 0, Math.PI * 2);
-      ctx.fillStyle = lit ? '#FFE066' : '#FFD1E3';
-      ctx.shadowColor = lit ? '#FFE066' : 'transparent';
-      ctx.shadowBlur = lit ? 8 : 0;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    }
-
-    if (!eligible.length) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFF5F8';
-      ctx.fill();
-      ctx.fillStyle = '#8E5670';
-      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Belum ada peserta ✅ Valid', cx, cy);
-      ctx.restore();
-      return;
-    }
-
-    const palette = [
-      ['#FFD6E8', '#FFB8D2'],
-      ['#FFF2B2', '#FFE082'],
-      ['#E8D5FF', '#D2B5FF'],
-      ['#D2F6E7', '#A9EBD1'],
-      ['#FFE2CC', '#FFC8A2'],
-      ['#D6EEFF', '#B3DCFF']
-    ];
-    const slice = (Math.PI * 2) / eligible.length;
-    const fontSize = eligible.length <= 6 ? 13 : (eligible.length <= 12 ? 11.5 : (eligible.length <= 24 ? 9.5 : 8));
-
-    for (let i = 0; i < eligible.length; i++) {
-      const start = gwWheelAngle + i * slice;
-      const end = start + slice;
-      const [c1, c2] = palette[i % palette.length];
-      const grad = ctx.createRadialGradient(cx, cy, 18, cx, cy, wheelR);
-      grad.addColorStop(0, '#FFFFFF');
-      grad.addColorStop(0.28, c1);
-      grad.addColorStop(1, c2);
-
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, wheelR, start, end);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Label
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(start + slice / 2);
-      ctx.fillStyle = '#4A2036';
-      ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      const maxLen = eligible.length <= 10 ? 17 : 13;
-      let label = String(eligible[i].twitter_username || '');
-      if (label.length > maxLen) label = label.slice(0, maxLen - 1) + '…';
-      ctx.shadowColor = 'rgba(255,255,255,0.85)';
-      ctx.shadowBlur = 3;
-      ctx.fillText(label, wheelR - 12, 0);
-      ctx.restore();
-    }
-
-    // Soft glass gloss highlight
-    const gloss = ctx.createLinearGradient(0, cy - wheelR, 0, cy + 20);
-    gloss.addColorStop(0, 'rgba(255,255,255,0.34)');
-    gloss.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.beginPath();
-    ctx.arc(cx, cy, wheelR, Math.PI * 1.08, Math.PI * 1.92);
-    ctx.closePath();
-    ctx.fillStyle = gloss;
-    ctx.fill();
-
-    // Inner ring shadow
-    ctx.beginPath();
-    ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(74,32,54,0.22)';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    // Center glossy emblem hub
-    const hubGrad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 29);
-    hubGrad.addColorStop(0, '#6B2C4E');
-    hubGrad.addColorStop(1, '#3B152A');
-    ctx.beginPath();
-    ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-    ctx.fillStyle = hubGrad;
-    ctx.shadowColor = 'rgba(74,32,54,0.35)';
-    ctx.shadowBlur = 10;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#FFE066';
-    ctx.stroke();
-
-    ctx.fillStyle = '#FFE066';
-    ctx.font = '900 11px "Plus Jakarta Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('SPIN', cx, cy);
-    ctx.restore();
-  }
-
-  function renderWheelTab() {
-    const camp = getSelectedCampaign();
-    const eligible = gwEntries.filter(e => e.status === 'APPROVED');
-    const winners = gwEntries.filter(e => e.status === 'WINNER');
-    const maxW = camp ? Number(camp.winner_count || 1) : 1;
-
-    $('gwWinnerSlotBadge').textContent = `${winners.length} / ${maxW}`;
-    $('gwWheelWinnersList').innerHTML = winners.length
-      ? winners.map((w, idx) => `
-        <div class="rounded-xl bg-[#FFF5F8] border border-[#F5B8CE] px-3 py-2 flex items-center justify-between gap-2 text-xs">
-          <div>
-            <div class="font-black text-[#4A2036]">#${idx + 1} ${esc(w.twitter_username)}</div>
-            <div class="text-[10.5px] font-mono font-black text-[#D83162]">${esc(w.reward_code || '-')} • PIN ${esc(w.claim_pin)}</div>
-          </div>
-          <span class="text-[10px] font-bold ${w.redeemed_at ? 'text-emerald-700' : 'text-[#7A4961]'}">${w.redeemed_at ? '✅ Ditukar' : 'Belum ditukar'}</span>
-        </div>
-      `).join('')
-      : '<div class="text-xs font-bold text-[#9A637B] text-center py-3">Belum ada pemenang yang di-spin.</div>';
-
-    const endsMs = camp ? new Date(camp.ends_at).getTime() : Infinity;
-    const isExpired = Date.now() >= endsMs;
-    const forceUnlock = $('gwForceUnlockChk') && $('gwForceUnlockChk').checked;
-    const canSpin = Boolean(camp) && (isExpired || forceUnlock) && eligible.length > 0 && winners.length < maxW && !gwSpinning;
-
-    const banner = $('gwWheelLockBanner');
-    if (!camp) {
-      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-rose-50 text-rose-700';
-      banner.textContent = 'Buat & simpan event giveaway dulu di tab Atur Event.';
-    } else if (winners.length >= maxW) {
-      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-emerald-50 text-emerald-700';
-      banner.textContent = `🎉 Kuota ${maxW} pemenang sudah terpenuhi! Klik "Umumkan Pemenang" biar kode ARCHIEE- tayang di web.`;
-    } else if (!isExpired && !forceUnlock) {
-      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-amber-50 border border-amber-200 text-amber-800';
-      banner.textContent = '🔒 Roda terkunci sampai timer giveaway berakhir (' + new Date(camp.ends_at).toLocaleString('id-ID') + ').';
-    } else if (!eligible.length) {
-      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-amber-50 text-amber-800';
-      banner.textContent = '⚠️ Belum ada peserta berstatus ✅ Valid. Cek SS & klik Valid di tab Peserta dulu.';
-    } else {
-      banner.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold text-center bg-emerald-50 border border-emerald-200 text-emerald-700';
-      banner.textContent = `✅ Siap Spin! ${eligible.length} peserta Valid masuk roda (sisa ${maxW - winners.length} slot pemenang).`;
-    }
-
-    $('gwSpinBtn').disabled = !canSpin;
-    drawWheel(eligible);
-  }
-
-  function spinForWinner() {
-    const eligible = gwEntries.filter(e => e.status === 'APPROVED');
-    if (!eligible.length || gwSpinning) return;
-    gwSpinning = true;
-    $('gwSpinBtn').disabled = true;
-
-    const winIdx = Math.floor(Math.random() * eligible.length);
-    const slice = (Math.PI * 2) / eligible.length;
-    // Pointer is at top (-PI/2)
-    const targetSliceCenter = winIdx * slice + slice / 2;
-    const desiredFinalAngle = (-Math.PI / 2) - targetSliceCenter;
-    const extraSpins = Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
-    const startAngle = gwWheelAngle;
-    const normStart = ((startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    const normTarget = ((desiredFinalAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    let delta = normTarget - normStart;
-    if (delta < 0) delta += Math.PI * 2;
-    const totalDelta = extraSpins + delta;
-
-    const duration = 4600;
-    const t0 = performance.now();
-    let lastSegTick = -1;
-    const ptrSvg = $('gwWheelPointerSvg');
-    function frame(now) {
-      const p = Math.min(1, (now - t0) / duration);
-      const ease = 1 - Math.pow(1 - p, 4);
-      gwWheelAngle = startAngle + totalDelta * ease;
-      const curSeg = Math.floor(((((-Math.PI / 2) - gwWheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / slice);
-      if (curSeg !== lastSegTick) {
-        lastSegTick = curSeg;
-        playGwTick(560 + (curSeg % 4) * 55);
-        const tickEl = $('gwWheelLiveTicker');
-        if (tickEl && eligible[curSeg]) tickEl.textContent = '✨ ' + eligible[curSeg].twitter_username;
-        if (ptrSvg) {
-          ptrSvg.style.transform = 'rotate(-16deg)';
-          setTimeout(() => { if (ptrSvg) ptrSvg.style.transform = 'rotate(0deg)'; }, 65);
-        }
-      }
-      drawWheel(eligible, (now - t0) / 140);
-      if (p < 1) {
-        requestAnimationFrame(frame);
-      } else {
-        playGwFanfare();
-        fireGwAdminConfetti();
-        const tickEl2 = $('gwWheelLiveTicker');
-        if (tickEl2 && eligible[winIdx]) tickEl2.textContent = '🏆 PEMENANG: ' + eligible[winIdx].twitter_username;
-        finalizeWinner(eligible[winIdx]);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  async function finalizeWinner(winnerEntry) {
-    const sb = getSb();
-    const code = generateRewardCode();
-    try {
-      const { error } = await sb
-        .from('giveaway_entries')
-        .update({ status: 'WINNER', reward_code: code })
-        .eq('id', winnerEntry.id);
-      if (error) throw error;
-      const lb = $('gwLastWinnerBanner');
-      lb.innerHTML = `<div class="text-sm font-black text-emerald-700">🎉 Pemenang Terpilih: ${esc(winnerEntry.twitter_username)}</div><div class="text-xs font-mono font-black text-[#4A2036]">Kode Hadiah: <span class="text-[#D83162]">${code}</span> • PIN: ${esc(winnerEntry.claim_pin)}</div>`;
-      lb.classList.remove('hidden');
-      showNotice(`Pemenang ${winnerEntry.twitter_username} terpilih dengan kode ${code}!`, false);
-    } catch (e) {
-      showNotice('Gagal menyimpan pemenang: ' + (e.message || e), true);
-    } finally {
-      gwSpinning = false;
-      await loadGwData();
-    }
-  }
-
-  function populateGwCatalogDropdown() {
-    const sel = $('gwCatalogQuickAddSel');
-    if (!sel) return;
-    const cms = (window.ArchieLiveCms && (window.ArchieLiveCms.current || (window.ArchieLiveCms.getCached && window.ArchieLiveCms.getCached()))) || window.ARCHIE_DEFAULT_CMS || {};
-    const cat = Array.isArray(cms.catalog) ? cms.catalog : [];
-    const names = [...new Set(cat.map(a => String(a.name || '').trim()).filter(Boolean))];
-    sel.innerHTML = '<option value="">+ Pilih cepat dari katalog...</option>' +
-      names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-  }
-
-  function updateGwRulePreview() {
-    const el = $('gwRuleLivePreviewLine');
-    if (!el) return;
-    const prods = $('gwPrizeKeywordInp').value.trim();
-    const durs = ($('gwRuleDurationInp') ? $('gwRuleDurationInp').value.trim() : '');
-    const pType = $('gwPrizeTypeSel').value;
-    const pVal = Number($('gwPrizeValueInp').value) || 0;
-    const cap = Number($('gwPrizeMaxCapInp').value) || 0;
-    const minS = Number($('gwRuleMinSpendInp') && $('gwRuleMinSpendInp').value) || 0;
-    const vDays = Number($('gwRuleValidDaysInp') && $('gwRuleValidDaysInp').value) || 0;
-    const stMode = ($('gwRuleStackSel') && $('gwRuleStackSel').value) || 'STACK';
-
-    const typeTxt = pType === 'FREE_ANY'
-      ? `GRATIS 100%${cap ? ' (maks Rp ' + cap.toLocaleString('id-ID') + ')' : ''}`
-      : (pType === 'DISCOUNT_RP'
-        ? `Potongan Rp ${pVal.toLocaleString('id-ID')}`
-        : `Diskon ${pVal}%${cap ? ' (maks Rp ' + cap.toLocaleString('id-ID') + ')' : ''}`);
-    const parts = [
-      `📌 Ringkasan Aturan: <b>${typeTxt}</b>`,
-      `Produk: <b>${esc(prods || 'Semua Produk')}</b>`,
-      `Durasi: <b>${esc(durs || 'Semua Durasi')}</b>`,
-      minS ? `Min. Belanja: <b>Rp ${minS.toLocaleString('id-ID')}</b>` : null,
-      vDays ? `Berlaku: <b>${vDays} hari</b>` : null,
-      `Wheel: <b>${stMode === 'REPLACE' ? 'Ganti Wheel' : 'Tambahan (Stack)'}</b>`
-    ].filter(Boolean);
-    el.innerHTML = parts.join(' • ');
-  }
-
-  if ($('gwCatalogQuickAddSel')) {
-    $('gwCatalogQuickAddSel').addEventListener('change', (e) => {
-      const val = e.target.value;
-      if (!val) return;
-      const cur = $('gwPrizeKeywordInp').value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!cur.some(x => x.toLowerCase() === val.toLowerCase())) cur.push(val);
-      $('gwPrizeKeywordInp').value = cur.join(', ');
-      e.target.value = '';
-      updateGwRulePreview();
-    });
-  }
-
-  document.querySelectorAll('.gw-dur-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const d = btn.getAttribute('data-gw-dur');
-      const cur = $('gwRuleDurationInp').value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!cur.some(x => x.toLowerCase() === d.toLowerCase())) cur.push(d);
-      $('gwRuleDurationInp').value = cur.join(', ');
-      updateGwRulePreview();
-    });
-  });
-
-  ['gwPrizeKeywordInp','gwRuleDurationInp','gwPrizeTypeSel','gwPrizeValueInp','gwPrizeMaxCapInp','gwRuleMinSpendInp','gwRuleValidDaysInp','gwRuleStackSel'].forEach(id => {
-    if ($(id)) $(id).addEventListener('input', updateGwRulePreview);
-    if ($(id)) $(id).addEventListener('change', updateGwRulePreview);
-  });
-
-  document.querySelectorAll('.gw-preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const p = btn.getAttribute('data-gw-preset');
-      if (p === 'free1d') {
-        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwRuleDurationInp').value = '1 Hari';
-        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '0'; $('gwRuleMinSpendInp').value = '0';
-        $('gwPrizeLabelInp').value = 'Gratis 1 Hari Produk Pilihan';
-      } else if (p === 'free1m') {
-        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwRuleDurationInp').value = '1 Bulan, Sharing';
-        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '35000'; $('gwRuleMinSpendInp').value = '0';
-        $('gwPrizeLabelInp').value = 'Gratis 1 Bulan Sharing (Maks Rp 35.000)';
-      } else if (p === 'rp10k') {
-        $('gwPrizeTypeSel').value = 'DISCOUNT_RP'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
-        $('gwPrizeValueInp').value = '10000'; $('gwPrizeMaxCapInp').value = '0'; $('gwRuleMinSpendInp').value = '15000';
-        $('gwPrizeLabelInp').value = 'Voucher Potongan Rp 10.000 (Tambahan Wheel)';
-      } else if (p === 'pct20') {
-        $('gwPrizeTypeSel').value = 'DISCOUNT_PCT'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
-        $('gwPrizeValueInp').value = '20'; $('gwPrizeMaxCapInp').value = '20000'; $('gwRuleMinSpendInp').value = '0';
-        $('gwPrizeLabelInp').value = 'Ekstra Diskon +20% OFF (Maks Rp 20.000)';
-      } else if (p === 'pct50') {
-        $('gwPrizeTypeSel').value = 'DISCOUNT_PCT'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
-        $('gwPrizeValueInp').value = '50'; $('gwPrizeMaxCapInp').value = '20000'; $('gwRuleMinSpendInp').value = '0';
-        $('gwPrizeLabelInp').value = 'Flash Giveaway +50% OFF (Maks Rp 20.000)';
-      } else if (p === 'grand') {
-        $('gwPrizeTypeSel').value = 'FREE_ANY'; $('gwPrizeKeywordInp').value = ''; $('gwRuleDurationInp').value = '';
-        $('gwPrizeValueInp').value = '0'; $('gwPrizeMaxCapInp').value = '50000'; $('gwRuleMinSpendInp').value = '0';
-        $('gwPrizeLabelInp').value = 'Grand Prize Bebas Pilih App (Maks Rp 50.000)';
-      }
-      $('gwRuleStackSel').value = 'STACK';
-      updateGwRulePreview();
-    });
-  });
-
-  // Wire UI Events
-  const openBtn = $('openGiveawayModalBtn');
-  if (openBtn) {
-    openBtn.addEventListener('click', () => {
-      $('gwAdminModal').classList.remove('hidden');
-      loadGwData();
-    });
-  }
-  $('gwAdminCloseBtn').addEventListener('click', () => $('gwAdminModal').classList.add('hidden'));
-  $('gwAdminRefreshBtn').addEventListener('click', loadGwData);
-  $('gwLightboxClose').addEventListener('click', () => $('gwLightbox').classList.add('hidden'));
-
-  $('gwAdminCopyLinkBtn').addEventListener('click', () => {
-    const url = window.location.origin + '/giveaway';
-    navigator.clipboard && navigator.clipboard.writeText(url);
-    showNotice('Link giveaway disalin: ' + url, false);
-  });
-
-  $('gwCampaignSelect').addEventListener('change', (e) => {
-    gwActiveCampId = e.target.value ? Number(e.target.value) : null;
-    loadGwData();
-  });
-
-  $('gwNewCampaignBtn').addEventListener('click', () => {
-    gwActiveCampId = null;
-    populateCampaignForm(null);
-    showNotice('Mode Event Baru siap diisi — klik Simpan Pengaturan Giveaway untuk menerbitkan.', false);
-  });
-
-  document.querySelectorAll('.gw-subtab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tab = btn.getAttribute('data-gw-tab');
-      document.querySelectorAll('.gw-subtab').forEach(b => {
-        const act = b.getAttribute('data-gw-tab') === tab;
-        b.className = 'gw-subtab px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer ' + (act ? 'bg-[#4A2036] text-[#FFE066]' : 'bg-white border border-[#F5B8CE] text-[#4A2036]');
-      });
-      $('gwTabSetup').classList.toggle('hidden', tab !== 'setup');
-      $('gwTabEntries').classList.toggle('hidden', tab !== 'entries');
-      $('gwTabWheel').classList.toggle('hidden', tab !== 'wheel');
-      if (tab === 'entries' || tab === 'wheel') loadGwData();
-    });
-  });
-
-  document.querySelectorAll('.gw-efilter').forEach(btn => {
-    btn.addEventListener('click', () => {
-      gwFilter = btn.getAttribute('data-gw-filter');
-      document.querySelectorAll('.gw-efilter').forEach(b => {
-        const act = b.getAttribute('data-gw-filter') === gwFilter;
-        b.className = 'gw-efilter px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer ' + (act ? 'bg-[#4A2036] text-[#FFE066]' : 'bg-white border border-[#F5B8CE] text-[#4A2036]');
-      });
-      renderEntriesTab();
-    });
-  });
-
-  $('gwSearchEntryInp').addEventListener('input', renderEntriesTab);
-  $('gwForceUnlockChk').addEventListener('change', renderWheelTab);
-  $('gwSpinBtn').addEventListener('click', spinForWinner);
-
-  $('gwApproveAllPendingBtn').addEventListener('click', async () => {
-    if (!gwActiveCampId) return;
-    const pendCount = gwEntries.filter(e => e.status === 'PENDING').length;
-    if (!pendCount) { showNotice('Tidak ada peserta Pending.', false); return; }
-    if (!confirm(`Validkan semua ${pendCount} peserta Pending agar masuk Spin The Wheel?`)) return;
-    const sb = getSb();
-    await sb.from('giveaway_entries').update({ status: 'APPROVED' }).eq('campaign_id', gwActiveCampId).eq('status', 'PENDING');
-    showNotice(`${pendCount} peserta berhasil divalidkan!`, false);
-    await loadGwData();
-  });
-
-  $('gwSaveCampaignBtn').addEventListener('click', async () => {
-    const sb = getSb();
-    if (!sb) return;
-    const endsRaw = $('gwEndsAtInp').value;
-    if (!endsRaw) { showNotice('Isi batas waktu timer dulu yaa!', true); return; }
-
-    const payload = {
-      title: $('gwTitleInp').value.trim() || "Giveaway Archie'pelago",
-      subtitle: $('gwSubtitleInp').value.trim(),
-      prize_label: $('gwPrizeLabelInp').value.trim(),
-      prize_type: $('gwPrizeTypeSel').value,
-      prize_product_keyword: JSON.stringify({
-        products: $('gwPrizeKeywordInp').value.split(',').map(s => s.trim()).filter(Boolean),
-        durations: ($('gwRuleDurationInp') ? $('gwRuleDurationInp').value : '').split(',').map(s => s.trim()).filter(Boolean),
-        minSpend: Math.max(0, Number($('gwRuleMinSpendInp') && $('gwRuleMinSpendInp').value) || 0),
-        validDays: Math.max(0, Number($('gwRuleValidDaysInp') && $('gwRuleValidDaysInp').value) || 0),
-        stackMode: ($('gwRuleStackSel') && $('gwRuleStackSel').value === 'REPLACE') ? 'REPLACE' : 'STACK'
-      }),
-      prize_value: Math.max(0, Number($('gwPrizeValueInp').value) || 0),
-      prize_max_cap: Math.max(0, Number($('gwPrizeMaxCapInp').value) || 0),
-      ends_at: new Date(endsRaw).toISOString(),
-      winner_count: Math.max(1, Number($('gwWinnerCountInp').value) || 1),
-      status: $('gwStatusSel').value,
-      rules_json: $('gwRulesInp').value.split('\n').map(s => s.trim()).filter(Boolean),
-      customer_web_url: $('gwCustomerUrlInp').value.trim() || '/customer',
-      is_active: $('gwIsActiveChk').checked
-    };
-
-    try {
-      if (payload.is_active) {
-        await sb.from('giveaway_campaigns').update({ is_active: false }).neq('id', gwActiveCampId || -1);
-      }
-      if (gwActiveCampId) {
-        const { error } = await sb.from('giveaway_campaigns').update(payload).eq('id', gwActiveCampId);
-        if (error) throw error;
-        showNotice('Pengaturan giveaway berhasil diperbarui!', false);
-      } else {
-        const { data, error } = await sb.from('giveaway_campaigns').insert(payload).select().single();
-        if (error) throw error;
-        gwActiveCampId = data.id;
-        showNotice('Event giveaway baru berhasil dibuat & aktif!', false);
-      }
-      await loadGwData();
-    } catch (e) {
-      showNotice('Gagal menyimpan: ' + (e.message || e), true);
-    }
-  });
-
-  $('gwDeleteCampaignBtn').addEventListener('click', async () => {
-    if (!gwActiveCampId) return;
-    if (!confirm('Hapus event giveaway ini beserta seluruh data pesertanya?')) return;
-    if (!confirm('Konfirmasi ke-2: Data yang dihapus tidak bisa dikembalikan. Lanjut hapus?')) return;
-    const sb = getSb();
-    await sb.from('giveaway_campaigns').delete().eq('id', gwActiveCampId);
-    gwActiveCampId = null;
-    showNotice('Event giveaway telah dihapus.', false);
-    await loadGwData();
-  });
-
-  $('gwAnnounceWinnersBtn').addEventListener('click', async () => {
-    if (!gwActiveCampId) return;
-    const winners = gwEntries.filter(e => e.status === 'WINNER');
-    if (!winners.length) { showNotice('Spin minimal 1 pemenang dulu sebelum mengumumkan!', true); return; }
-    if (!confirm(`Umumkan ${winners.length} pemenang sekarang di web /giveaway?`)) return;
-    if (!confirm('Konfirmasi ke-2: Halaman /giveaway akan langsung menampilkan daftar pemenang & tombol buka kode ARCHIEE-. Lanjut?')) return;
-    const sb = getSb();
-    await sb.from('giveaway_campaigns').update({ status: 'ANNOUNCED' }).eq('id', gwActiveCampId);
-    showNotice('🎉 Pemenang resmi tayang di web /giveaway!', false);
-    await loadGwData();
-  });
-
-  $('gwCopyTweetAnnounceBtn').addEventListener('click', () => {
-    const camp = getSelectedCampaign();
-    const winners = gwEntries.filter(e => e.status === 'WINNER');
-    if (!winners.length) { showNotice('Belum ada pemenang untuk dicopy.', true); return; }
-    const txt =
-      `🎉 PENGUMUMAN PEMENANG ${(camp && camp.title ? camp.title : "GIVEAWAY ARCHIE'PELAGO").toUpperCase()}!\n\n` +
-      `Selamat kepada:\n` +
-      winners.map((w, i) => `${i + 1}. ${w.twitter_username}`).join('\n') +
-      `\n\nSilakan buka web giveaway Archie'pelago + masukin PIN tiket kamu buat ambil kode unik ARCHIEE- dan langsung tukar di Web Customer yaa~ 🎁✨`;
-    navigator.clipboard && navigator.clipboard.writeText(txt);
-    showNotice('Teks pengumuman X/Twitter berhasil disalin!', false);
-  });
-})();
-</script>
-
-
 <!-- =====================================================
      ARCHIE_ADMIN_STOCK_GATE_V1: ACC STOK DULU + PLAN B + STOK HABIS + SEMUA PILIHAN VOUCHER
      ===================================================== -->
@@ -8913,5 +7875,233 @@ create policy "Allow public read/write orders" on public.orders
   });
 })();
 </script>
+
+<!-- =====================================================
+ARCHIE_ADMIN_PHONE_NOTIF_247_V1: NOTIF HP 24/7 (TELEGRAM + WEB PUSH + NTFY.SH) + PRIORITY BAR
+===================================================== -->
+<div id="phoneNotif247Modal" class="fixed inset-0 z-[92] hidden bg-[#4A2036]/60 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+  <div class="max-w-lg mx-auto my-6 bg-white rounded-[28px] border-2 border-[#F5B8CE] shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 bg-gradient-to-r from-[#FFF0F6] via-white to-[#ECFDF5] border-b border-[#F5C2D7] flex items-center justify-between gap-2">
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9.5px] font-black uppercase tracking-wider">📲 NOTIF HP 24/7 TANPA BUKA WEB</span>
+        <h2 class="text-base font-black text-[#4A2036] mt-1">Pusat Notifikasi HP Mimin Archie</h2>
+      </div>
+      <button id="closePhoneNotifModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#4A2036] text-[#FFE066] text-xs font-black cursor-pointer">✕</button>
+    </div>
+    <div class="p-5 space-y-3.5 text-left">
+      <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-black text-emerald-900">1. Telegram Bot Push (Otomatis 24/7 — Utama)</div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black">● AKTIF</span>
+        </div>
+        <p class="text-[11px] font-semibold text-emerald-900/80 leading-relaxed">
+          Langsung bunyi di HP Mimin meskipun browser / Web Admin <b>ditutup total</b>! Begitu customer selesai isi data &amp; setuju T.O.S, ping langsung masuk ke Telegram &amp; order langsung muncul di Web Admin.
+        </p>
+        <button id="testPhoneTgBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer transition">
+          📨 Tes Kirim Notif Telegram ke HP Sekarang
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-[#FFF8FA] border border-[#F5C2D7] p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-black text-[#4A2036]">2. Notifikasi Pop-up Browser &amp; Getar HP</div>
+          <span id="browserNotifPermBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black">Cek Izin...</span>
+        </div>
+        <p class="text-[11px] font-semibold text-[#6D3B53] leading-relaxed">
+          Aktifkan izin notifikasi browser + <b>Add to Home Screen</b> di HP supaya muncul pop-up &amp; getar saat Web Admin terbuka di background.
+        </p>
+        <button id="enableBrowserNotifBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#D83162] hover:bg-[#B82555] text-white text-[11px] font-black cursor-pointer transition">
+          🔔 Aktifkan Izin Notifikasi HP / Browser
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-[#FAF6F0] border border-[#F3D5B5] p-3.5 space-y-2">
+        <div class="text-xs font-black text-[#4A2036]">3. Opsional: Aplikasi Alarm <b>ntfy</b> (Gratis Android &amp; iOS)</div>
+        <p class="text-[11px] font-semibold text-[#6D3B53] leading-relaxed">
+          Mau nada dering khusus yang beda dari chat Telegram? Install app <b>ntfy</b> di Play Store/App Store, subscribe topik rahasia Mimin, lalu simpan nama topiknya di bawah:
+        </p>
+        <div class="flex items-center gap-2">
+          <input id="ntfyTopicInput" type="text" placeholder="Contoh: archiepelago-order-rahasia99" class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-[#F5B8CE] text-xs font-bold text-[#4A2036] focus:outline-none focus:border-[#D83162]" />
+          <button id="saveNtfyTopicBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#4A2036] hover:bg-[#D83162] text-[#FFE066] text-[11px] font-black cursor-pointer transition">💾 Simpan</button>
+        </div>
+        <button id="testNtfyTopicBtn" type="button" class="px-3 py-1 rounded-xl bg-white hover:bg-[#FFF0F6] border border-[#F5B8CE] text-[#8E2452] text-[10.5px] font-black cursor-pointer transition">
+          🔔 Tes Bunyikan ntfy di HP
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var NTFY_KEY = 'archie_admin_ntfy_topic';
+
+  function refreshPermBadge() {
+    var b = document.getElementById('browserNotifPermBadge');
+    if (!b) return;
+    if (!('Notification' in window)) {
+      b.textContent = 'Tidak Didukung';
+      b.className = 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-black';
+      return;
+    }
+    var p = Notification.permission;
+    if (p === 'granted') {
+      b.textContent = '● AKTIF';
+      b.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black';
+    } else if (p === 'denied') {
+      b.textContent = 'Diblokir Browser';
+      b.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-black';
+    } else {
+      b.textContent = 'Belum Diizinkan';
+      b.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black';
+    }
+  }
+
+  window.ArchieAdminDispatchPhoneNotif = function(title, body) {
+    try {
+      if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 260]);
+    } catch (e) {}
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title || "Archie'pelago Order Baru!", {
+          body: body || 'Buka Web Admin untuk proses pesanan segera.',
+          icon: './logo.png',
+          tag: 'archie-order-' + Date.now()
+        });
+      }
+    } catch (e) {}
+    try {
+      var topic = (localStorage.getItem(NTFY_KEY) || '').trim();
+      if (topic) {
+        fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+          method: 'POST',
+          headers: { 'Title': String(title || 'Archiepelago Order').replace(/[^\x20-\x7E]/g, ''), 'Priority': 'high', 'Tags': 'rotating_light,shopping_cart' },
+          body: String(body || title || 'Order baru masuk!')
+        }).catch(function() {});
+      }
+    } catch (e) {}
+  };
+
+  function updatePriorityActionBar() {
+    try {
+      var bar = document.getElementById('adminPriorityActionBar');
+      var txt = document.getElementById('adminPriorityActionText');
+      if (!bar || !txt || typeof allOrders === 'undefined' || !Array.isArray(allOrders)) return;
+      var stockCnt = allOrders.filter(function(o) { return String(o.status || '').toUpperCase() === 'CHECKING_STOCK'; }).length;
+      var qrisCnt = allOrders.filter(function(o) { var s = String(o.status || '').toUpperCase(); return s === 'WAITING_QRIS' || s === 'QRIS_REQUESTED'; }).length;
+      var secCnt = allOrders.filter(function(o) { return String(o.status || '').toUpperCase() === 'WAITING_SECRET_PRICE'; }).length;
+      if (stockCnt + qrisCnt + secCnt === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      var parts = [];
+      if (stockCnt > 0) parts.push('🚨 ' + stockCnt + ' Cek Stok FH');
+      if (qrisCnt > 0) parts.push('💳 ' + qrisCnt + ' Minta QRIS');
+      if (secCnt > 0) parts.push('👀 ' + secCnt + ' Secret Menu');
+      txt.textContent = 'BUTUH TINDAKAN CEPAT: ' + parts.join('  •  ');
+      bar.classList.remove('hidden');
+    } catch (e) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('phoneNotif247Modal');
+    var openBtn = document.getElementById('openPhoneNotifModalBtn');
+    var closeBtn = document.getElementById('closePhoneNotifModalBtn');
+    var ntfyInp = document.getElementById('ntfyTopicInput');
+    if (ntfyInp) ntfyInp.value = localStorage.getItem(NTFY_KEY) || '';
+
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function() {
+        refreshPermBadge();
+        modal.classList.remove('hidden');
+      });
+    }
+    if (closeBtn && modal) {
+      closeBtn.addEventListener('click', function() { modal.classList.add('hidden'); });
+    }
+    if (modal) {
+      modal.addEventListener('click', function(e) { if (e.target === modal) modal.classList.add('hidden'); });
+    }
+
+    var tgBtn = document.getElementById('testPhoneTgBtn');
+    if (tgBtn) {
+      tgBtn.addEventListener('click', async function() {
+        tgBtn.disabled = true;
+        tgBtn.textContent = '⏳ Mengirim tes...';
+        try {
+          if (typeof sendTelegramNotification === 'function') {
+            await sendTelegramNotification('✅ <b>TES NOTIF HP 24/7 ARCHIE\'PELAGO</b>\nNotifikasi Telegram instan aktif! Order baru &amp; Cek Stok akan langsung masuk ke HP Mimin tanpa perlu buka web.');
+            if (typeof showAdminToast === 'function') showAdminToast('📨 Tes notif Telegram terkirim! Cek HP Mimin sekarang ✨');
+          }
+        } finally {
+          tgBtn.disabled = false;
+          tgBtn.textContent = '📨 Tes Kirim Notif Telegram ke HP Sekarang';
+        }
+      });
+    }
+
+    var permBtn = document.getElementById('enableBrowserNotifBtn');
+    if (permBtn) {
+      permBtn.addEventListener('click', async function() {
+        if (!('Notification' in window)) {
+          if (typeof showAdminToast === 'function') showAdminToast('Browser ini belum mendukung Web Notification — gunakan Telegram 24/7 di atas ya!');
+          return;
+        }
+        var res = await Notification.requestPermission();
+        refreshPermBadge();
+        if (res === 'granted') {
+          window.ArchieAdminDispatchPhoneNotif("🔔 Notif Web Admin Aktif!", "Archie'pelago siap kasih notif order baru secara instan!");
+          if (typeof showAdminToast === 'function') showAdminToast('✅ Izin notifikasi browser/HP aktif!');
+        }
+      });
+    }
+
+    var saveNtfyBtn = document.getElementById('saveNtfyTopicBtn');
+    if (saveNtfyBtn && ntfyInp) {
+      saveNtfyBtn.addEventListener('click', function() {
+        var val = ntfyInp.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        ntfyInp.value = val;
+        localStorage.setItem(NTFY_KEY, val);
+        if (typeof showAdminToast === 'function') showAdminToast(val ? ('💾 Topik ntfy "' + val + '" disimpan!') : 'Topik ntfy dikosongkan.');
+      });
+    }
+
+    var testNtfyBtn = document.getElementById('testNtfyTopicBtn');
+    if (testNtfyBtn && ntfyInp) {
+      testNtfyBtn.addEventListener('click', function() {
+        var val = ntfyInp.value.trim();
+        if (!val) {
+          if (typeof showAdminToast === 'function') showAdminToast('Isi nama topik ntfy dulu yaa Mimin!');
+          return;
+        }
+        localStorage.setItem(NTFY_KEY, val);
+        fetch('https://ntfy.sh/' + encodeURIComponent(val), {
+          method: 'POST',
+          headers: { 'Title': 'Archiepelago Tes Notif 24/7', 'Priority': 'high', 'Tags': 'bell' },
+          body: 'Tes notif HP 24/7 berhasil masuk dari Web Admin Archiepelago!'
+        }).then(function() {
+          if (typeof showAdminToast === 'function') showAdminToast('🔔 Tes ntfy terkirim ke topik ' + val + '!');
+        }).catch(function() {
+          if (typeof showAdminToast === 'function') showAdminToast('Gagal kirim ke ntfy.sh, cek koneksi internet.');
+        });
+      });
+    }
+
+    var jumpBtn = document.getElementById('adminPriorityJumpBtn');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', function() {
+        var tabActive = document.querySelector('[data-status-filter="ACTIVE"], #tabFilterActive');
+        if (tabActive) tabActive.click();
+        var list = document.getElementById('ordersListContainer') || document.getElementById('ordersList');
+        if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    refreshPermBadge();
+    setInterval(updatePriorityActionBar, 2000);
+  });
+})();
+</script>
+
 </body>
 </html>
