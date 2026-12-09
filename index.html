@@ -1921,6 +1921,23 @@ create policy "Allow public read/write orders" on public.orders
             }
             return out;
           });
+          // Deduplicate superseded unpaid plan-switch drafts (safety net alongside update_customer_order RPC)
+          (function() {
+            const supersededCodes = new Set();
+            allOrders.forEach(o => {
+              const rawTag = String(o && o.plan_label || "") + " " + String(o && o.duration_tier || "");
+              const mRep = rawTag.match(/\|REPLACES_ORDER:(ARC-\d+)/i);
+              if (mRep && mRep[1]) supersededCodes.add(mRep[1].toUpperCase());
+            });
+            if (supersededCodes.size > 0) {
+              allOrders = allOrders.filter(o => {
+                const code = String(o && o.order_code || "").toUpperCase();
+                const st = String(o && o.status || "").toUpperCase();
+                if (st === "PAID") return true;
+                return !supersededCodes.has(code);
+              });
+            }
+          })();
           const syncClient = getSupabaseClient();
           if (__syncQueue.length > 0 && syncClient) {
             __syncQueue.forEach(item => {
